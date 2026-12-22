@@ -13,7 +13,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.19';
+const APP_VERSION = '1.0.20';
 
 const DEFAULT_DAYS = [
   {
@@ -1159,6 +1159,31 @@ function closeWorkoutHistory() {
   document.getElementById('modal-workout-history')?.classList.remove('open');
 }
 
+function deleteWorkoutHistoryEntry(sessionId) {
+  const session = AppState.workoutHistory.find(entry => String(entry.id) === String(sessionId));
+  if (!session) return;
+  const dayTitle = session.dayTitle || 'Trénink';
+  const date = new Date(session.completedAt);
+  const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('cs-CZ');
+  const description = dateLabel ? `${dayTitle} (${dateLabel})` : dayTitle;
+
+  if (!confirm(`Opravdu smazat záznam tréninku ${description}?`)) return;
+  AppState.workoutHistory = AppState.workoutHistory.filter(entry => String(entry.id) !== String(sessionId));
+  saveWorkoutsToStorage();
+  renderWorkoutHistory();
+  showToast('Záznam tréninku byl smazán.');
+}
+
+function deleteAllWorkoutHistory() {
+  if (!Array.isArray(AppState.workoutHistory) || AppState.workoutHistory.length === 0) return;
+  const count = AppState.workoutHistory.length;
+  if (!confirm(`Opravdu smazat celou historii (${count} záznamů)?`)) return;
+  AppState.workoutHistory = [];
+  saveWorkoutsToStorage();
+  renderWorkoutHistory();
+  showToast('Celá historie tréninků byla smazána.');
+}
+
 function renderWorkoutHistory() {
   const container = document.getElementById('workout-history-list');
   if (!container) return;
@@ -1197,12 +1222,16 @@ function renderWorkoutHistory() {
       <article class="history-session-card">
         <div class="history-session-heading">
           <div><strong>${escapeHtml(session.dayTitle || 'Trénink')}</strong><span>${escapeHtml(dateLabel)}</span></div>
-          <span class="history-set-count">${loggedSets} ${loggedSets === 1 ? 'série' : (loggedSets >= 2 && loggedSets <= 4 ? 'série' : 'sérií')}</span>
+          <div class="history-session-actions">
+            <span class="history-set-count">${loggedSets} ${loggedSets === 1 ? 'série' : (loggedSets >= 2 && loggedSets <= 4 ? 'série' : 'sérií')}</span>
+            <button class="history-delete-btn" type="button" onclick="deleteWorkoutHistoryEntry('${escapeHtml(String(session.id || ''))}')">Smazat den</button>
+          </div>
         </div>
         ${exerciseRows || '<div class="history-exercise"><span>Nejsou uložené žádné série.</span></div>'}
       </article>
     `;
   }).join('');
+  container.insertAdjacentHTML('afterbegin', '<div class="history-list-actions"><button class="history-delete-all-btn" type="button" onclick="deleteAllWorkoutHistory()">Smazat celou historii</button></div>');
 }
 
 // Globální počet sérií

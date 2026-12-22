@@ -778,6 +778,13 @@ input[type=number] {
   gap: 3px;
 }
 
+.history-session-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .history-session-heading > div > span,
 .history-exercise > span {
   color: var(--text-secondary);
@@ -790,6 +797,28 @@ input[type=number] {
   color: var(--primary);
   font-size: 12px;
   font-weight: 600;
+}
+
+.history-list-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.history-delete-btn,
+.history-delete-all-btn {
+  border: 1px solid rgba(255, 69, 58, 0.35);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--danger);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+
+.history-delete-all-btn {
+  padding: 8px 11px;
 }
 
 .history-exercise {
