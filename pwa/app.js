@@ -13,7 +13,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.18';
+const APP_VERSION = '1.0.19';
 
 const DEFAULT_DAYS = [
   {
@@ -738,6 +738,7 @@ function generateSetsCardsHtml(item) {
   const allTargetsMet = allCompleted && item.setsData.every(s => setHasMetTarget(item, s));
 
   let html = '';
+  let progressionHtml = '';
 
   if (allCompleted && allTargetsMet) {
     let progressionDescription = '';
@@ -759,7 +760,7 @@ function generateSetsCardsHtml(item) {
       nextPreview = `Nové váhy na příště: ${nextWeights}`;
     }
 
-    html += `
+    progressionHtml += `
       <div class="progression-banner">
         <div class="progression-title">
           <span>🚀 Cíl splněn ve všech sériích</span>
@@ -776,7 +777,7 @@ function generateSetsCardsHtml(item) {
       </div>
     `;
   } else if (allCompleted && !allTargetsMet) {
-    html += `
+    progressionHtml += `
       <div class="progression-banner">
         <div class="progression-title"><span>Cíl v některé sérii nebyl dosažen</span></div>
         <div class="progression-desc">Přírůstek na příště se u tohoto cviku nepoužije. ${isTimed ? 'Cílový čas' : (tracksWeight ? 'Váhy' : 'Cíl opakování')} zůstane stejný.</div>
@@ -828,6 +829,7 @@ function generateSetsCardsHtml(item) {
     `;
   });
 
+  html += progressionHtml;
   return html;
 }
 
