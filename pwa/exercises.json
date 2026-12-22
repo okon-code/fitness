@@ -3,8 +3,15 @@
     "id": "barbell_back_squat",
     "name": "Dřep s velkou činkou (Barbell Squat)",
     "category": "Nohy",
-    "primary_muscles": ["Kvadricepsy", "Hýždě"],
-    "secondary_muscles": ["Hamstringy", "Spodní záda", "Střed těla"],
+    "primary_muscles": [
+      "Kvadricepsy",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Hamstringy",
+      "Spodní záda",
+      "Střed těla"
+    ],
     "equipment": "Velká činka, Stojan",
     "instructions": [
       "Položte osu na trapézové svaly za krkem a uchopte ji pevně oběma rukama.",
@@ -18,8 +25,14 @@
     "id": "barbell_front_squat",
     "name": "Čelní dřep (Front Squat)",
     "category": "Nohy",
-    "primary_muscles": ["Kvadricepsy", "Střed těla"],
-    "secondary_muscles": ["Hýždě", "Horní záda"],
+    "primary_muscles": [
+      "Kvadricepsy",
+      "Střed těla"
+    ],
+    "secondary_muscles": [
+      "Hýždě",
+      "Horní záda"
+    ],
     "equipment": "Velká činka",
     "instructions": [
       "Umístěte osu na přední ramena a klíční kosti, lokty držte vysoko.",
@@ -29,10 +42,18 @@
   },
   {
     "id": "barbell_deadlift",
-    "name": "Mrtvý tah (Barbell Deadlift)",
+    "name": "Mrtvý tah s velkou činkou (Barbell Deadlift)",
     "category": "Záda & Nohy",
-    "primary_muscles": ["Vzpřimovače páteře", "Hamstringy", "Hýždě"],
-    "secondary_muscles": ["Trapézy", "Lats", "Předloktí"],
+    "primary_muscles": [
+      "Vzpřimovače páteře",
+      "Hamstringy",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Trapézy",
+      "Lats",
+      "Předloktí"
+    ],
     "equipment": "Velká činka",
     "instructions": [
       "Postavte se k čince s chodidly na šířku boků, osa prochází středem chodidel.",
@@ -43,10 +64,15 @@
   },
   {
     "id": "romanian_deadlift",
-    "name": "Rumunský mrtvý tah (RDL)",
+    "name": "Rumunský mrtvý tah (Romanian Deadlift / RDL)",
     "category": "Nohy",
-    "primary_muscles": ["Hamstringy", "Hýždě"],
-    "secondary_muscles": ["Spodní záda"],
+    "primary_muscles": [
+      "Hamstringy",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Spodní záda"
+    ],
     "equipment": "Velká činka / Jednoručky",
     "instructions": [
       "Držte osu ve stoje, kolena mějte jen lehce pokrčená.",
@@ -56,10 +82,15 @@
   },
   {
     "id": "barbell_bench_press",
-    "name": "Bench Press (Tlak na rovné lavičce)",
+    "name": "Tlak na rovné lavičce s velkou činkou (Barbell Bench Press)",
     "category": "Hrudník",
-    "primary_muscles": ["Velký prsní sval"],
-    "secondary_muscles": ["Tricepsy", "Přední ramena"],
+    "primary_muscles": [
+      "Velký prsní sval"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Přední ramena"
+    ],
     "equipment": "Velká činka, Lavička",
     "instructions": [
       "Položte se na lavičku, stáhněte lopatky k sobě a zasaďte chodidla pevně do země.",
@@ -70,10 +101,15 @@
   },
   {
     "id": "incline_dumbbell_press",
-    "name": "Tlaky s jednoručkami na šikmé lavičce",
+    "name": "Tlaky s jednoručkami na šikmé lavičce (Incline Dumbbell Press)",
     "category": "Hrudník",
-    "primary_muscles": ["Horní část prsních svalů"],
-    "secondary_muscles": ["Přední ramena", "Tricepsy"],
+    "primary_muscles": [
+      "Horní část prsních svalů"
+    ],
+    "secondary_muscles": [
+      "Přední ramena",
+      "Tricepsy"
+    ],
     "equipment": "Jednoručky, Šikmá lavička (30°)",
     "instructions": [
       "Nastavte lavičku na úhel 30 stupňů a vezměte si jednoručky.",
@@ -83,10 +119,16 @@
   },
   {
     "id": "overhead_press_barbell",
-    "name": "Tlak nad hlavu (Overhead Press / Military Press)",
+    "name": "Tlak nad hlavu s velkou činkou (Overhead Press / Military Press)",
     "category": "Ramena",
-    "primary_muscles": ["Přední a střední ramena"],
-    "secondary_muscles": ["Tricepsy", "Horní prsa", "Střed těla"],
+    "primary_muscles": [
+      "Přední a střední ramena"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Horní prsa",
+      "Střed těla"
+    ],
     "equipment": "Velká činka",
     "instructions": [
       "Uchopte osu na šířku ramen a položte ji na přední ramena a klíční kosti.",
@@ -96,10 +138,14 @@
   },
   {
     "id": "dumbbell_lateral_raise",
-    "name": "Upažování s jednoručkami vestoje",
+    "name": "Upažování s jednoručkami vestoje (Dumbbell Lateral Raise)",
     "category": "Ramena",
-    "primary_muscles": ["Střední část ramen (Delt)"],
-    "secondary_muscles": ["Trapézy"],
+    "primary_muscles": [
+      "Střední část ramen (Delt)"
+    ],
+    "secondary_muscles": [
+      "Trapézy"
+    ],
     "equipment": "Jednoručky",
     "instructions": [
       "Stůjte s činkami po stranách stehen s mírně pokrčenými lokty.",
@@ -109,10 +155,17 @@
   },
   {
     "id": "barbell_bent_over_row",
-    "name": "Přítahy v předklonu s velkou činkou (Barbell Row)",
+    "name": "Přítahy velké činky v předklonu (Barbell Bent-Over Row)",
     "category": "Záda",
-    "primary_muscles": ["Široký sval zádový", "Mezilopatkové svaly"],
-    "secondary_muscles": ["Bicepsy", "Zadní ramena", "Spodní záda"],
+    "primary_muscles": [
+      "Široký sval zádový",
+      "Mezilopatkové svaly"
+    ],
+    "secondary_muscles": [
+      "Bicepsy",
+      "Zadní ramena",
+      "Spodní záda"
+    ],
     "equipment": "Velká činka",
     "instructions": [
       "Předkloňte se v bocích do úhlu 45 stupňů s rovnými zády a mírně pokrčenými koleny.",
@@ -122,10 +175,16 @@
   },
   {
     "id": "pull_ups_bodyweight",
-    "name": "Shyby na hrazdě (Pull-ups / Chin-ups)",
+    "name": "Shyby nadhmatem nebo podhmatem (Pull-Up / Chin-Up)",
     "category": "Záda",
-    "primary_muscles": ["Široký sval zádový (Lats)"],
-    "secondary_muscles": ["Bicepsy", "Předloktí", "Zadní ramena"],
+    "primary_muscles": [
+      "Široký sval zádový (Lats)"
+    ],
+    "secondary_muscles": [
+      "Bicepsy",
+      "Předloktí",
+      "Zadní ramena"
+    ],
     "equipment": "Hrazda",
     "instructions": [
       "Zavěste se na hrazdu nadhmatem nebo podhmatem na šířku o něco větší než ramena.",
@@ -137,8 +196,13 @@
     "id": "dips_chest_triceps",
     "name": "Dipy na bradlech (Parallel Bar Dips)",
     "category": "Hrudník & Paže",
-    "primary_muscles": ["Tricepsy", "Dolní část prsních svalů"],
-    "secondary_muscles": ["Přední ramena"],
+    "primary_muscles": [
+      "Tricepsy",
+      "Dolní část prsních svalů"
+    ],
+    "secondary_muscles": [
+      "Přední ramena"
+    ],
     "equipment": "Bradla",
     "instructions": [
       "Vzepřete se na bradlech s propnutýma rukama.",
@@ -150,8 +214,12 @@
     "id": "barbell_biceps_curl",
     "name": "Bicepsový zdvih s velkou činkou (Barbell Curl)",
     "category": "Paže",
-    "primary_muscles": ["Dvouhlavý sval pažní (Biceps)"],
-    "secondary_muscles": ["Předloktí"],
+    "primary_muscles": [
+      "Dvouhlavý sval pažní (Biceps)"
+    ],
+    "secondary_muscles": [
+      "Předloktí"
+    ],
     "equipment": "Velká činka / EZ osa",
     "instructions": [
       "Držte osu podhmatem s lokty pevně fixovanými u boků těla.",
@@ -161,10 +229,14 @@
   },
   {
     "id": "lying_triceps_extension",
-    "name": "Francouzský tlak vleže (Skull Crushers)",
+    "name": "Francouzský tlak vleže (Lying Triceps Extension / Skull Crusher)",
     "category": "Paže",
-    "primary_muscles": ["Trojhlavý sval pažní (Triceps)"],
-    "secondary_muscles": ["Předloktí"],
+    "primary_muscles": [
+      "Trojhlavý sval pažní (Triceps)"
+    ],
+    "secondary_muscles": [
+      "Předloktí"
+    ],
     "equipment": "EZ osa / Jednoručky, Lavička",
     "instructions": [
       "Lehněte si na lavičku, držte osu s kolmými pažemi nad rameny.",
@@ -176,8 +248,12 @@
     "id": "standing_calf_raise",
     "name": "Výpony ve stoji (Standing Calf Raise)",
     "category": "Nohy",
-    "primary_muscles": ["Lýtkové svaly (Gastrocnemius)"],
-    "secondary_muscles": ["Soleus"],
+    "primary_muscles": [
+      "Lýtkové svaly (Gastrocnemius)"
+    ],
+    "secondary_muscles": [
+      "Soleus"
+    ],
     "equipment": "Stroj na výpony / Jednoručky",
     "instructions": [
       "Postavte se přední částí chodidel na stupínek.",
@@ -187,28 +263,635 @@
   },
   {
     "id": "plank_isometric",
-    "name": "Plank (Statické prkno)",
+    "name": "Prkno (Plank)",
     "category": "Střed těla",
-    "primary_muscles": ["Přímý sval břišní", "Hluboké stabilizátory"],
-    "secondary_muscles": ["Šikmé břišní svaly", "Hýždě"],
+    "primary_muscles": [
+      "Přímý sval břišní",
+      "Hluboké stabilizátory"
+    ],
+    "secondary_muscles": [
+      "Šikmé břišní svaly",
+      "Hýždě"
+    ],
     "equipment": "Podložka",
     "instructions": [
       "Opřete se o předloktí a špičky chodidel.",
       "Udržujte tělo v přísné rovině od hlavy až k patám bez prohýbání v bedrech.",
       "Udržujte rovnoměrné dýchání po stanovenou dobu."
-    ]
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 30,
+    "default_weight_kg": 0
   },
   {
     "id": "hanging_leg_raise",
     "name": "Přednožování ve visu na hrazdě (Hanging Leg Raise)",
     "category": "Střed těla",
-    "primary_muscles": ["Dolní část břišního svalstva"],
-    "secondary_muscles": ["Ohybače kyčlí", "Předloktí"],
+    "primary_muscles": [
+      "Dolní část břišního svalstva"
+    ],
+    "secondary_muscles": [
+      "Ohybače kyčlí",
+      "Předloktí"
+    ],
     "equipment": "Hrazda",
     "instructions": [
       "Zavěste se na hrazdu bez houpání těla.",
       "Tahem břišních svalů zvedejte nohy (napnuté nebo pokrčené) až do vodorovné polohy.",
       "Kontrolovaně spusťte nohy zpět dolů."
     ]
+  },
+  {
+    "id": "leg_press_machine",
+    "name": "Tlak nohama na leg pressu (Leg Press)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Přední strana stehen",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen"
+    ],
+    "equipment": "Leg press",
+    "instructions": [
+      "Opřete záda a pánev o opěrku a chodidla položte přibližně na šířku ramen.",
+      "Kontrolovaně pokrčte kolena do pohodlné hloubky, aniž by se pánev odlepila od opěrky.",
+      "Zatlačte chodidly plošinu zpět bez prudkého propnutí kolen."
+    ]
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "name": "Bulharský dřep (Bulgarian Split Squat)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Přední strana stehen",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen",
+      "Střed těla"
+    ],
+    "equipment": "Lavička, Jednoručky (volitelně)",
+    "instructions": [
+      "Postavte se zády k lavičce a položte na ni nárt zadní nohy.",
+      "Přední chodidlo umístěte tak, abyste při klesání udrželi stabilní rovnováhu.",
+      "Poklesněte do pohodlné hloubky a tlakem přes celé přední chodidlo se vraťte nahoru.",
+      "Proveďte požadovaný počet opakování a vystřídejte nohy."
+    ]
+  },
+  {
+    "id": "dumbbell_walking_lunge",
+    "name": "Chůze ve výpadech s jednoručkami (Dumbbell Walking Lunge)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Přední strana stehen",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen",
+      "Lýtka",
+      "Střed těla"
+    ],
+    "equipment": "Jednoručky (volitelně)",
+    "instructions": [
+      "Postavte se vzpřímeně, paže držte podél těla a zpevněte střed těla.",
+      "Vykročte vpřed a pokrčte obě kolena do pohodlné hloubky.",
+      "Odtlačte se přední nohou a plynule vykročte druhou nohou.",
+      "Udržujte koleno přední nohy ve směru špičky."
+    ]
+  },
+  {
+    "id": "barbell_hip_thrust",
+    "name": "Zvedání pánve s osou (Barbell Hip Thrust)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen",
+      "Střed těla"
+    ],
+    "equipment": "Velká činka, Lavička",
+    "instructions": [
+      "Opřete horní část zad o pevnou lavičku a osu umístěte pohodlně přes oblast boků.",
+      "Chodidla postavte na zem přibližně na šířku boků a zpevněte trup.",
+      "Zvedněte pánev tlakem přes chodidla, až trup a stehna vytvoří přibližně jednu linii.",
+      "Nahoře krátce zatněte hýždě a kontrolovaně spusťte pánev."
+    ]
+  },
+  {
+    "id": "glute_bridge",
+    "name": "Most (Glute Bridge)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen",
+      "Střed těla"
+    ],
+    "equipment": "Podložka",
+    "instructions": [
+      "Lehněte si na záda, pokrčte kolena a chodidla položte na zem.",
+      "Zpevněte břicho a zatlačte chodidly do podložky.",
+      "Zvedněte pánev, nahoře krátce zatněte hýždě a neprohýbejte bedra.",
+      "Plynule spusťte pánev zpět."
+    ]
+  },
+  {
+    "id": "leg_extension_machine",
+    "name": "Předkopávání na stroji (Leg Extension)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Přední strana stehen"
+    ],
+    "secondary_muscles": [],
+    "equipment": "Stroj na předkopávání",
+    "instructions": [
+      "Nastavte opěrku tak, aby osa otáčení stroje odpovídala přibližně kolenu.",
+      "Opěrný válec umístěte nad nárt a záda ponechte opřená.",
+      "Přednožte kontrolovaně, krátce zastavte a pomalu vraťte zátěž.",
+      "Nepoužívejte švih ani prudké propnutí kolen."
+    ]
+  },
+  {
+    "id": "seated_leg_curl",
+    "name": "Zakopávání vsedě (Seated Leg Curl)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Zadní strana stehen"
+    ],
+    "secondary_muscles": [
+      "Lýtka"
+    ],
+    "equipment": "Stroj na zakopávání vsedě",
+    "instructions": [
+      "Nastavte stroj tak, aby osa otáčení odpovídala kolenu a opěrný válec ležel nad kotníky.",
+      "Přitáhněte paty dolů a dozadu kontrolovaným pohybem.",
+      "V krajní poloze krátce zastavte a pomalu vraťte zátěž.",
+      "Pánev držte opřenou o sedadlo."
+    ]
+  },
+  {
+    "id": "lying_leg_curl",
+    "name": "Zakopávání vleže (Lying Leg Curl)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Zadní strana stehen"
+    ],
+    "secondary_muscles": [
+      "Lýtka"
+    ],
+    "equipment": "Stroj na zakopávání vleže",
+    "instructions": [
+      "Lehněte si na břicho a nastavte válec nad paty.",
+      "Přitahujte paty směrem k hýždím bez zvedání pánve.",
+      "Krátce zastavte a kontrolovaně spusťte zátěž zpět.",
+      "Pohyb provádějte plynule bez švihu."
+    ]
+  },
+  {
+    "id": "seated_calf_raise",
+    "name": "Výpony vsedě (Seated Calf Raise)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Lýtka"
+    ],
+    "secondary_muscles": [],
+    "equipment": "Stroj na výpony vsedě",
+    "instructions": [
+      "Posaďte se a přední část chodidel položte na opěrku, paty nechte volně.",
+      "Spusťte paty do pohodlného protažení.",
+      "Zvedněte paty co nejvýše bez odrazu a nahoře krátce zastavte.",
+      "Pohyb opakujte plynule v kontrolovaném rozsahu."
+    ]
+  },
+  {
+    "id": "goblet_squat",
+    "name": "Dřep s jednoručkou před hrudníkem (Goblet Squat)",
+    "category": "Nohy",
+    "primary_muscles": [
+      "Přední strana stehen",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Střed těla",
+      "Horní záda"
+    ],
+    "equipment": "Jednoručka nebo kettlebell",
+    "instructions": [
+      "Držte jednoručku svisle před hrudníkem a postavte chodidla přibližně na šířku ramen.",
+      "Klesejte kontrolovaně, kolena veďte ve směru špiček a trup držte pevný.",
+      "Dostaňte se do hloubky, kterou zvládnete bez ztráty stability.",
+      "Odtlačte se celými chodidly zpět do stoje."
+    ]
+  },
+  {
+    "id": "dumbbell_bench_press",
+    "name": "Tlaky s jednoručkami na rovné lavičce (Dumbbell Bench Press)",
+    "category": "Hrudník",
+    "primary_muscles": [
+      "Velký prsní sval"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Přední část ramen"
+    ],
+    "equipment": "Jednoručky, Lavička",
+    "instructions": [
+      "Lehněte si na rovnou lavičku, chodidla opřete o zem a stáhněte lopatky.",
+      "Držte jednoručky nad hrudníkem s dlaněmi směrem vpřed nebo mírně dovnitř.",
+      "Spouštějte činky kontrolovaně po stranách hrudníku.",
+      "Vytlačte je vzhůru bez prudkého narážení činek o sebe."
+    ]
+  },
+  {
+    "id": "barbell_incline_bench_press",
+    "name": "Tlaky s velkou činkou na šikmé lavičce (Incline Barbell Bench Press)",
+    "category": "Hrudník",
+    "primary_muscles": [
+      "Horní část prsních svalů"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Přední část ramen"
+    ],
+    "equipment": "Velká činka, Šikmá lavička",
+    "instructions": [
+      "Nastavte opěradlo do mírného sklonu, lehněte si a pevně opřete chodidla.",
+      "Uchopte osu o něco šířeji než ramena a stáhněte lopatky.",
+      "Spusťte osu kontrolovaně k horní části hrudníku.",
+      "Vytlačte ji vzhůru bez ztráty stability ramen."
+    ]
+  },
+  {
+    "id": "pec_deck_fly",
+    "name": "Rozpažování na stroji (Machine Chest Fly)",
+    "category": "Hrudník",
+    "primary_muscles": [
+      "Velký prsní sval"
+    ],
+    "secondary_muscles": [
+      "Přední část ramen"
+    ],
+    "equipment": "Stroj na rozpažování",
+    "instructions": [
+      "Nastavte sedadlo tak, aby madla byla přibližně v úrovni hrudníku.",
+      "Opřete záda, mírně pokrčte lokty a stáhněte madla před tělem.",
+      "V přední poloze krátce zastavte a pomalu vraťte paže do stran.",
+      "Nepoužívejte švih a nepouštějte zátěž prudce."
+    ]
+  },
+  {
+    "id": "push_up",
+    "name": "Klik (Push-Up)",
+    "category": "Hrudník",
+    "primary_muscles": [
+      "Velký prsní sval"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Přední část ramen",
+      "Střed těla"
+    ],
+    "equipment": "Vlastní tělo, Podložka (volitelně)",
+    "instructions": [
+      "Opřete se o dlaně a špičky chodidel, případně o kolena pro lehčí variantu.",
+      "Zpevněte trup a udržujte tělo v jedné linii.",
+      "Pokrčte lokty a spusťte hrudník směrem k podlaze.",
+      "Odtlačte se zpět bez prohýbání v bedrech."
+    ]
+  },
+  {
+    "id": "lat_pulldown",
+    "name": "Stahování horní kladky k hrudníku (Lat Pulldown)",
+    "category": "Záda",
+    "primary_muscles": [
+      "Široký sval zádový"
+    ],
+    "secondary_muscles": [
+      "Bicepsy",
+      "Mezilopatkové svaly"
+    ],
+    "equipment": "Horní kladka",
+    "instructions": [
+      "Posaďte se, zajistěte stehna pod opěrkou a uchopte hrazdu pohodlně široce.",
+      "Zpevněte trup a stáhněte hrazdu směrem k horní části hrudníku.",
+      "Lokty veďte dolů a mírně dozadu; nezaklánějte se výrazně.",
+      "Kontrolovaně vraťte hrazdu nahoru."
+    ]
+  },
+  {
+    "id": "seated_cable_row",
+    "name": "Přítahy spodní kladky vsedě (Seated Cable Row)",
+    "category": "Záda",
+    "primary_muscles": [
+      "Široký sval zádový",
+      "Mezilopatkové svaly"
+    ],
+    "secondary_muscles": [
+      "Bicepsy",
+      "Zadní část ramen"
+    ],
+    "equipment": "Spodní kladka",
+    "instructions": [
+      "Posaďte se s chodidly na opěrce, kolena lehce pokrčte a uchopte madlo.",
+      "Zpevněte trup a přitáhněte madlo směrem k břichu.",
+      "Lopatky stáhněte k sobě, ale trup držte stabilní.",
+      "Pomalu natáhněte paže zpět bez kulacení zad."
+    ]
+  },
+  {
+    "id": "one_arm_dumbbell_row",
+    "name": "Přítah jednoručky v předklonu (One-Arm Dumbbell Row)",
+    "category": "Záda",
+    "primary_muscles": [
+      "Široký sval zádový",
+      "Mezilopatkové svaly"
+    ],
+    "secondary_muscles": [
+      "Bicepsy",
+      "Zadní část ramen"
+    ],
+    "equipment": "Jednoručka, Lavička (volitelně)",
+    "instructions": [
+      "Jednou rukou se opřete o lavičku a druhou držte jednoručku.",
+      "Udržujte záda rovná a trup stabilní.",
+      "Přitáhněte činku k boku trupu, loket veďte podél těla.",
+      "Kontrolovaně ji spusťte a po sérii vystřídejte strany."
+    ]
+  },
+  {
+    "id": "face_pull",
+    "name": "Přítahy lana k obličeji (Face Pull)",
+    "category": "Záda",
+    "primary_muscles": [
+      "Zadní část ramen",
+      "Mezilopatkové svaly"
+    ],
+    "secondary_muscles": [
+      "Trapézy",
+      "Rotátory ramen"
+    ],
+    "equipment": "Kladka, Lano",
+    "instructions": [
+      "Nastavte kladku přibližně do výšky obličeje a uchopte konce lana.",
+      "Ustupte do stabilního postoje a zpevněte trup.",
+      "Přitáhněte lano k obličeji, lokty veďte do stran a lopatky stáhněte k sobě.",
+      "Pomalu vraťte ruce dopředu bez zaklánění trupu."
+    ]
+  },
+  {
+    "id": "back_extension",
+    "name": "Záklony na lavici (Back Extension)",
+    "category": "Záda",
+    "primary_muscles": [
+      "Vzpřimovače páteře",
+      "Hýždě"
+    ],
+    "secondary_muscles": [
+      "Zadní strana stehen"
+    ],
+    "equipment": "Lavice na záklony",
+    "instructions": [
+      "Nastavte opěrku pod kyčle a chodidla bezpečně zajistěte.",
+      "S rovnými zády se předkloňte jen do pohodlného rozsahu.",
+      "Zvedněte trup zpět do linie s nohama tlakem přes hýždě.",
+      "Nezaklánějte se za neutrální polohu zad."
+    ]
+  },
+  {
+    "id": "seated_dumbbell_shoulder_press",
+    "name": "Tlaky s jednoručkami vsedě (Seated Dumbbell Shoulder Press)",
+    "category": "Ramena",
+    "primary_muscles": [
+      "Přední a střední část ramen"
+    ],
+    "secondary_muscles": [
+      "Tricepsy",
+      "Horní část prsních svalů"
+    ],
+    "equipment": "Jednoručky, Lavička s opěrkou",
+    "instructions": [
+      "Posaďte se s opřenými zády a držte jednoručky u ramen.",
+      "Zpevněte trup a vytlačte činky vzhůru nad ramena.",
+      "Paže nahoře neuzamykejte prudce.",
+      "Kontrolovaně vraťte činky k ramenům."
+    ]
+  },
+  {
+    "id": "reverse_pec_deck",
+    "name": "Obrácené rozpažování na stroji (Reverse Pec Deck)",
+    "category": "Ramena",
+    "primary_muscles": [
+      "Zadní část ramen"
+    ],
+    "secondary_muscles": [
+      "Mezilopatkové svaly",
+      "Trapézy"
+    ],
+    "equipment": "Stroj na rozpažování",
+    "instructions": [
+      "Nastavte sedadlo tak, aby madla byla v úrovni ramen.",
+      "Posaďte se čelem k opěrce a uchopte madla s mírně pokrčenými lokty.",
+      "Roztáhněte paže do stran bez švihu a bez zvedání ramen.",
+      "Pomalu vraťte madla do výchozí polohy."
+    ]
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Upažování na spodní kladce (Cable Lateral Raise)",
+    "category": "Ramena",
+    "primary_muscles": [
+      "Střední část ramen"
+    ],
+    "secondary_muscles": [
+      "Trapézy"
+    ],
+    "equipment": "Spodní kladka, Jednostranné madlo",
+    "instructions": [
+      "Postavte se bokem ke spodní kladce a madlo držte vnější rukou.",
+      "Mírně pokrčte loket a zpevněte trup.",
+      "Zvedněte paži do strany přibližně do výšky ramene.",
+      "Kontrolovaně spusťte paži a vystřídejte strany."
+    ]
+  },
+  {
+    "id": "dumbbell_hammer_curl",
+    "name": "Kladivový zdvih s jednoručkami (Dumbbell Hammer Curl)",
+    "category": "Paže",
+    "primary_muscles": [
+      "Bicepsy",
+      "Sval pažní"
+    ],
+    "secondary_muscles": [
+      "Předloktí"
+    ],
+    "equipment": "Jednoručky",
+    "instructions": [
+      "Postavte se vzpřímeně a držte jednoručky podél těla dlaněmi k sobě.",
+      "Lokty držte u trupu a zvedejte činky bez švihu.",
+      "Krátce zastavte nahoře a pomalu spusťte dolů.",
+      "Zápěstí držte rovně."
+    ]
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "name": "Bicepsový zdvih na šikmé lavičce (Incline Dumbbell Curl)",
+    "category": "Paže",
+    "primary_muscles": [
+      "Bicepsy"
+    ],
+    "secondary_muscles": [
+      "Předloktí"
+    ],
+    "equipment": "Jednoručky, Šikmá lavička",
+    "instructions": [
+      "Opřete se zády o šikmou lavičku a nechte paže volně viset.",
+      "Lokty držte u těla a zvedejte jednoručky bez pohybu ramen.",
+      "V horní poloze krátce zatněte bicepsy.",
+      "Pomalu spusťte činky do pohodlného protažení."
+    ]
+  },
+  {
+    "id": "cable_triceps_pushdown",
+    "name": "Stlačování kladky na triceps (Triceps Pushdown)",
+    "category": "Paže",
+    "primary_muscles": [
+      "Tricepsy"
+    ],
+    "secondary_muscles": [
+      "Předloktí"
+    ],
+    "equipment": "Horní kladka, Lano nebo rovná tyč",
+    "instructions": [
+      "Postavte se čelem ke kladce, lokty držte u boků a uchopte madlo.",
+      "Stlačte madlo dolů do propnutí paží bez pohybu ramen.",
+      "Krátce zastavte a pomalu vraťte předloktí vzhůru.",
+      "Trup udržujte stabilní, nepomáhejte si švihem."
+    ]
+  },
+  {
+    "id": "overhead_cable_triceps_extension",
+    "name": "Tricepsové extenze nad hlavou na kladce (Overhead Cable Triceps Extension)",
+    "category": "Paže",
+    "primary_muscles": [
+      "Tricepsy"
+    ],
+    "secondary_muscles": [
+      "Střed těla"
+    ],
+    "equipment": "Kladka, Lano",
+    "instructions": [
+      "Postavte se zády ke kladce a uchopte lano za hlavou.",
+      "Lokty držte přibližně vedle hlavy a zpevněte trup.",
+      "Natáhněte paže vpřed a vzhůru bez prohýbání v bedrech.",
+      "Kontrolovaně vraťte lano za hlavu."
+    ]
+  },
+  {
+    "id": "cable_crunch",
+    "name": "Skracovačky na kladce (Cable Crunch)",
+    "category": "Střed těla",
+    "primary_muscles": [
+      "Přímý sval břišní"
+    ],
+    "secondary_muscles": [
+      "Šikmé břišní svaly"
+    ],
+    "equipment": "Horní kladka, Lano",
+    "instructions": [
+      "Klekněte si čelem ke kladce a držte lano u stran hlavy.",
+      "Zpevněte boky a pohyb zahajte kontrolovaným zakulacením trupu.",
+      "Přitáhněte hrudník směrem k pánvi bez tahu rukama.",
+      "Pomalu se vraťte do vzpřímenější polohy."
+    ]
+  },
+  {
+    "id": "dead_bug",
+    "name": "Střídavé spouštění končetin vleže (Dead Bug)",
+    "category": "Střed těla",
+    "primary_muscles": [
+      "Hluboké stabilizátory",
+      "Přímý sval břišní"
+    ],
+    "secondary_muscles": [
+      "Ohybače kyčlí"
+    ],
+    "equipment": "Podložka",
+    "instructions": [
+      "Lehněte si na záda, zvedněte kolena nad kyčle a paže nad ramena.",
+      "Zpevněte břicho tak, aby bedra zůstala v pohodlném kontaktu s podložkou.",
+      "Pomalu spouštějte protilehlou paži a nohu, jen kam udržíte stabilní trup.",
+      "Vraťte končetiny a vystřídejte strany."
+    ]
+  },
+  {
+    "id": "side_plank",
+    "name": "Boční prkno (Side Plank)",
+    "category": "Střed těla",
+    "primary_muscles": [
+      "Šikmé břišní svaly",
+      "Hluboké stabilizátory"
+    ],
+    "secondary_muscles": [
+      "Hýždě",
+      "Ramena"
+    ],
+    "equipment": "Podložka",
+    "instructions": [
+      "Lehněte si na bok a opřete se o předloktí; loket držte pod ramenem.",
+      "Zvedněte pánev tak, aby tělo tvořilo přibližně jednu linii.",
+      "Dýchejte plynule a držte polohu bez propadání boků.",
+      "Pro lehčí variantu pokrčte kolena. Poté vystřídejte strany."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 30,
+    "default_weight_kg": 0,
+    "duration_per_side": true
+  },
+  {
+    "id": "hanging_knee_raise",
+    "name": "Přitahování kolen ve visu (Hanging Knee Raise)",
+    "category": "Střed těla",
+    "primary_muscles": [
+      "Přímý sval břišní"
+    ],
+    "secondary_muscles": [
+      "Ohybače kyčlí",
+      "Předloktí"
+    ],
+    "equipment": "Hrazda",
+    "instructions": [
+      "Zavěste se na hrazdu a nejprve zpevněte ramena i trup.",
+      "Bez švihu přitáhněte pokrčená kolena směrem k hrudníku.",
+      "Krátce zastavte a kontrolovaně spusťte nohy.",
+      "Pokud se tělo houpe, zmenšete rozsah pohybu."
+    ]
+  },
+  {
+    "id": "sit_up",
+    "name": "Leh-sed (Sit-Up)",
+    "category": "Střed těla",
+    "primary_muscles": [
+      "Přímý sval břišní"
+    ],
+    "secondary_muscles": [
+      "Ohybače kyčlí"
+    ],
+    "equipment": "Podložka",
+    "instructions": [
+      "Lehněte si na záda, pokrčte kolena a chodidla položte na podložku.",
+      "Zpevněte břicho a plynule zvedejte trup směrem ke stehnům.",
+      "Ruce držte na hrudníku nebo lehce u hlavy; netahejte za krk.",
+      "Kontrolovaně se vraťte na podložku bez prudkého švihu."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 15,
+    "default_weight_kg": 0,
+    "track_weight": false
   }
 ]

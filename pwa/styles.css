@@ -721,6 +721,73 @@ input[type=number] {
   gap: 14px;
 }
 
+.history-open-btn {
+  align-self: flex-end;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 0 0;
+  cursor: pointer;
+}
+
+.history-list {
+  gap: 12px;
+}
+
+.history-empty {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  padding: 10px 2px;
+}
+
+.history-session-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-session-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.history-session-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.history-session-heading > div > span,
+.history-exercise > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.history-set-count {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.history-exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--separator);
+  padding-top: 8px;
+}
+
 /* Segmented Picker v modálu */
 .segmented-control {
   display: grid;
