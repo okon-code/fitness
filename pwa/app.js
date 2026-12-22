@@ -13,7 +13,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.16';
+const APP_VERSION = '1.0.18';
 
 const DEFAULT_DAYS = [
   {
@@ -183,10 +183,20 @@ function isTimedExercise(item) {
   return item.trackingType === 'time' || ['plank_isometric', 'side_plank'].includes(item.exerciseId);
 }
 
+function getProgressionSettings(item) {
+  if (isTimedExercise(item)) {
+    return { key: 'progressionIncrementSeconds', value: Number(item.progressionIncrementSeconds) || 5, unit: 's', step: 5, min: 1, max: 120, precision: 1 };
+  }
+  if (item.trackWeight === false) {
+    return { key: 'progressionIncrementReps', value: Number(item.progressionIncrementReps) || 1, unit: 'opak.', step: 1, min: 1, max: 20, precision: 1 };
+  }
+  return { key: 'progressionIncrementKg', value: Number(item.progressionIncrementKg) || 2.5, unit: 'kg', step: 1.25, min: 0.5, max: 20, precision: 100 };
+}
+
 function setHasMetTarget(item, set) {
   if (!set.completed) return false;
   if (isTimedExercise(item)) {
-    return Number(set.completedDurationSeconds) >= Number(set.durationSeconds);
+    return Number(set.completedDurationSeconds) >= Number(item.targetDurationSeconds);
   }
   return Number(set.completedReps) >= Number(item.targetReps);
 }
@@ -198,6 +208,7 @@ function ensureSetsData(item) {
   const savedSetReps = Array.isArray(item.setsData)
     ? item.setsData.map(set => parseInt(set.reps, 10)).filter(reps => Number.isFinite(reps) && reps > 0)
     : [];
+  const migratingRepTarget = !isTimedExercise(item) && item.repTargetModeVersion !== 1;
   const firstSetReps = savedSetReps[0] || 10;
   let defaultReps = Math.max(1, Math.min(100, parseInt(item.targetReps, 10) || firstSetReps));
   if (!isTimedExercise(item)) {
@@ -208,13 +219,23 @@ function ensureSetsData(item) {
     item.repTargetModeVersion = 1;
   }
   const isTimed = isTimedExercise(item);
+  const savedDurations = Array.isArray(item.setsData)
+    ? item.setsData.map(set => parseInt(set.durationSeconds, 10)).filter(seconds => Number.isFinite(seconds) && seconds > 0)
+    : [];
+  const migratingDurationTarget = isTimed && item.durationTargetModeVersion !== 1;
+  let defaultDuration = Math.max(1, Math.min(3600, parseInt(item.targetDurationSeconds, 10) || savedDurations[0] || 30));
   if (isTimed) {
     item.trackingType = 'time';
-    item.targetDurationSeconds = parseInt(item.targetDurationSeconds, 10) || 30;
+    if (item.durationTargetModeVersion !== 1 && savedDurations.length > 0 && savedDurations.every(seconds => seconds === savedDurations[0])) {
+      defaultDuration = Math.max(1, Math.min(3600, savedDurations[0]));
+    }
+    item.targetDurationSeconds = defaultDuration;
+    item.durationTargetModeVersion = 1;
     item.durationPerSide = item.durationPerSide ?? item.exerciseId === 'side_plank';
   }
-  if (!item.progressionIncrementKg) {
-    item.progressionIncrementKg = 2.5;
+  const progression = getProgressionSettings(item);
+  if (!Number.isFinite(Number(item[progression.key])) || Number(item[progression.key]) <= 0) {
+    item[progression.key] = progression.value;
   }
 
   if (!item.setsData || !Array.isArray(item.setsData)) {
@@ -241,10 +262,10 @@ function ensureSetsData(item) {
     s.setNumber = idx + 1;
     if (s.weightKg === undefined || isNaN(s.weightKg)) s.weightKg = defaultWeight;
     s.reps = defaultReps;
-    if (isTimed && (!Number.isFinite(Number(s.durationSeconds)) || Number(s.durationSeconds) < 1)) {
-      s.durationSeconds = item.targetDurationSeconds;
-    }
+    if (isTimed) s.durationSeconds = item.targetDurationSeconds;
     if (s.completed === undefined) s.completed = false;
+    if (migratingRepTarget && !isTimed && !s.completed) s.completedReps = defaultReps;
+    if (migratingDurationTarget && isTimed && !s.completed) s.completedDurationSeconds = item.targetDurationSeconds;
   });
 
   if (item.setLoggingVersion !== 2) {
@@ -259,7 +280,7 @@ function ensureSetsData(item) {
     item.setLoggingVersion = 2;
   } else {
     item.setsData.forEach(s => {
-      if (isTimed && !Number.isFinite(Number(s.completedDurationSeconds))) {
+      if (isTimed && !s.completed && item.durationTargetModeVersion === 1 && !Number.isFinite(Number(s.completedDurationSeconds))) {
         s.completedDurationSeconds = Number(s.durationSeconds) || item.targetDurationSeconds;
       } else if (!isTimed && !Number.isFinite(Number(s.completedReps))) {
         s.completedReps = Number(s.reps) || defaultReps;
@@ -501,6 +522,7 @@ function renderExerciseList() {
     ensureSetsData(item);
     const isTimed = isTimedExercise(item);
     const tracksWeight = item.trackWeight !== false;
+    const progression = getProgressionSettings(item);
     const itemNumber = index + 1;
     const isExpanded = AppState.expandedItemIds.has(item.id);
     const summaryText = getItemSummaryText(item);
@@ -548,8 +570,8 @@ function renderExerciseList() {
             </span>
           </div>
 
-          <!-- Společný cíl opakování, počet sérií a krok progresu -->
-          <div class="row-dual-inputs ${isTimed ? 'single-control' : ''}">
+          <!-- Společné cíle a přírůstek pro celý cvik -->
+          <div class="row-dual-inputs">
             <div class="input-control-row">
               <div class="input-label-row">
                 <span>Počet sérií</span>
@@ -569,51 +591,50 @@ function renderExerciseList() {
               </div>
             </div>
 
-            ${isTimed ? '' : `
-            <div class="input-control-row">
-              <div class="input-label-row">
-                <span>Cíl opakování pro každou sérii</span>
-                <span class="unit-badge">opakování</span>
-              </div>
-              <div class="stepper-row">
-                <button class="stepper-btn" onclick="adjustExerciseTargetReps('${item.id}', -1)" aria-label="Snížit cíl opakování">−</button>
-                <div class="stepper-field-container">
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    class="stepper-field"
-                    value="${item.targetReps || 10}"
-                    onchange="updateExerciseTargetRepsDirect('${item.id}', this.value)"
-                  />
-                </div>
-                <button class="stepper-btn" onclick="adjustExerciseTargetReps('${item.id}', 1)" aria-label="Zvýšit cíl opakování">+</button>
-              </div>
-            </div>
-            `}
-
-            ${isTimed || !tracksWeight ? '' : `
             <div class="input-control-row">
               <div class="input-label-row">
                 <span>Přírůstek na příště</span>
-                <span class="unit-badge">+kg</span>
+                <span class="unit-badge">+${progression.unit}</span>
               </div>
               <div class="stepper-row">
-                <button class="stepper-btn" onclick="adjustProgressionIncrement('${item.id}', -1.25)" aria-label="Snížit přírůstek">−</button>
+                <button class="stepper-btn" onclick="adjustProgressionIncrement('${item.id}', -${progression.step})" aria-label="Snížit přírůstek">−</button>
                 <div class="stepper-field-container">
-                  <input 
-                    type="number" 
-                    step="0.25"
-                    class="stepper-field" 
-                    value="${item.progressionIncrementKg || 2.5}" 
+                  <input
+                    type="number"
+                    min="${progression.min}"
+                    max="${progression.max}"
+                    step="${progression.unit === 'kg' ? '0.25' : progression.step}"
+                    class="stepper-field"
+                    value="${progression.value}"
                     onchange="updateProgressionIncrementDirect('${item.id}', this.value)"
                   />
-                  <span class="stepper-unit">kg</span>
+                  <span class="stepper-unit">${progression.unit}</span>
                 </div>
-                <button class="stepper-btn" onclick="adjustProgressionIncrement('${item.id}', 1.25)" aria-label="Zvýšit přírůstek">+</button>
+                <button class="stepper-btn" onclick="adjustProgressionIncrement('${item.id}', ${progression.step})" aria-label="Zvýšit přírůstek">+</button>
               </div>
             </div>
-            `}
+
+            <div class="input-control-row">
+              <div class="input-label-row">
+                <span>${isTimed ? `Cílový čas${item.durationPerSide ? ' na každou stranu' : ''}` : 'Cíl opakování pro každou sérii'}</span>
+                <span class="unit-badge">${isTimed ? 's' : 'opakování'}</span>
+              </div>
+              <div class="stepper-row">
+                <button class="stepper-btn" onclick="${isTimed ? `adjustExerciseTargetDuration('${item.id}', -5)` : `adjustExerciseTargetReps('${item.id}', -1)`}" aria-label="Snížit cíl">−</button>
+                <div class="stepper-field-container">
+                  <input
+                    type="number" 
+                    min="1"
+                    max="${isTimed ? 3600 : 100}"
+                    step="${isTimed ? 5 : 1}"
+                    class="stepper-field"
+                    value="${isTimed ? item.targetDurationSeconds : item.targetReps}"
+                    onchange="${isTimed ? `updateExerciseTargetDurationDirect('${item.id}', this.value)` : `updateExerciseTargetRepsDirect('${item.id}', this.value)`}"
+                  />
+                </div>
+                <button class="stepper-btn" onclick="${isTimed ? `adjustExerciseTargetDuration('${item.id}', 5)` : `adjustExerciseTargetReps('${item.id}', 1)`}" aria-label="Zvýšit cíl">+</button>
+              </div>
+            </div>
           </div>
 
           <!-- Rozpis jednotlivých sérií -->
@@ -711,17 +732,32 @@ function generateSetsCardsHtml(item) {
   ensureSetsData(item);
   const isTimed = isTimedExercise(item);
   const tracksWeight = item.trackWeight !== false;
-  const inc = parseFloat(item.progressionIncrementKg) || 2.5;
+  const progression = getProgressionSettings(item);
+  const inc = progression.value;
   const allCompleted = item.setsData.length > 0 && item.setsData.every(s => s.completed);
   const allTargetsMet = allCompleted && item.setsData.every(s => setHasMetTarget(item, s));
 
   let html = '';
 
-  if (allCompleted && allTargetsMet && !isTimed && tracksWeight) {
-    const nextPreview = item.setsData.map(s => {
-      const nextW = (Math.round((s.weightKg + inc) * 10) / 10).toFixed(1).replace('.0', '');
-      return `${nextW} kg`;
-    }).join('; ');
+  if (allCompleted && allTargetsMet) {
+    let progressionDescription = '';
+    let nextPreview = '';
+    if (isTimed) {
+      const nextSeconds = Math.min(3600, Number(item.targetDurationSeconds) + inc);
+      progressionDescription = `Každá série dosáhla cílového času. Cíl lze příště zvýšit o <strong>+${inc} s</strong>.`;
+      nextPreview = `Nový cíl: ${nextSeconds} s${item.durationPerSide ? ' na každou stranu' : ''}`;
+    } else if (!tracksWeight) {
+      const nextReps = Math.min(100, Number(item.targetReps) + inc);
+      progressionDescription = `Každá série dosáhla cílového počtu opakování. Cíl lze příště zvýšit o <strong>+${inc} opakování</strong>.`;
+      nextPreview = `Nový cíl: ${nextReps} opakování`;
+    } else {
+      const nextWeights = item.setsData.map(s => {
+        const nextW = (Math.round((s.weightKg + inc) * 10) / 10).toFixed(1).replace('.0', '');
+        return `${nextW} kg`;
+      }).join('; ');
+      progressionDescription = `Každá série dosáhla cílového počtu opakování. Váhy lze příště zvýšit o <strong>+${inc} kg</strong>.`;
+      nextPreview = `Nové váhy na příště: ${nextWeights}`;
+    }
 
     html += `
       <div class="progression-banner">
@@ -729,21 +765,21 @@ function generateSetsCardsHtml(item) {
           <span>🚀 Cíl splněn ve všech sériích</span>
         </div>
         <div class="progression-desc">
-          Každá série dosáhla plánovaného počtu opakování. Váhy lze na příště zvýšit o <strong>+${inc} kg</strong>:
+          ${progressionDescription}
           <div class="progression-preview">
-            Nové váhy na příště: <strong>${nextPreview}</strong>
+            <strong>${nextPreview}</strong>
           </div>
         </div>
         <button class="btn-apply-progression" onclick="applyProgression('${item.id}')">
-          ⚡ Aplikovat novou váhu na příště (+${inc} kg)
+          ⚡ Aplikovat zvýšení na příště (+${inc} ${progression.unit})
         </button>
       </div>
     `;
-  } else if (allCompleted && !allTargetsMet && !isTimed && tracksWeight) {
+  } else if (allCompleted && !allTargetsMet) {
     html += `
       <div class="progression-banner">
         <div class="progression-title"><span>Cíl v některé sérii nebyl dosažen</span></div>
-        <div class="progression-desc">Váhy zůstanou příště stejné u všech sérií tohoto cviku.</div>
+        <div class="progression-desc">Přírůstek na příště se u tohoto cviku nepoužije. ${isTimed ? 'Cílový čas' : (tracksWeight ? 'Váhy' : 'Cíl opakování')} zůstane stejný.</div>
       </div>
     `;
   }
@@ -766,16 +802,7 @@ function generateSetsCardsHtml(item) {
         <div class="set-row-controls">
           ${isTimed ? `
             <div class="set-micro-control">
-              <span class="set-micro-label">Plánovaný čas${item.durationPerSide ? ' na každou stranu' : ''} (s):</span>
-              <div class="micro-stepper">
-                <button class="micro-btn" onclick="adjustSetDuration('${item.id}', ${set.setNumber}, -5)" aria-label="Zkrátit plánovaný čas">−</button>
-                <input type="number" min="1" max="3600" step="5" class="micro-input" value="${set.durationSeconds}" onchange="updateSetDurationDirect('${item.id}', ${set.setNumber}, this.value)" />
-                <span class="micro-unit">s</span>
-                <button class="micro-btn" onclick="adjustSetDuration('${item.id}', ${set.setNumber}, 5)" aria-label="Prodloužit plánovaný čas">+</button>
-              </div>
-            </div>
-            <div class="set-micro-control">
-              <label class="set-micro-label" for="actual-time-${item.id}-${set.setNumber}">Odcvičeno${item.durationPerSide ? ' na každou stranu' : ''} (s):</label>
+              <label class="set-micro-label" for="actual-time-${item.id}-${set.setNumber}">Odcvičeno${item.durationPerSide ? ' na každou stranu' : ''} (cíl: ${item.targetDurationSeconds} s):</label>
               <input id="actual-time-${item.id}-${set.setNumber}" type="number" min="0" max="3600" step="1" class="micro-input" value="${set.completedDurationSeconds}" onchange="updateSetActualDurationDirect('${item.id}', ${set.setNumber}, this.value)" />
             </div>
           ` : `
@@ -898,35 +925,32 @@ function updateSetActualRepsDirect(itemId, setNumber, val) {
   }
 }
 
-function adjustSetDuration(itemId, setNumber, delta) {
-  const items = AppState.workouts[AppState.currentTab];
-  const item = items.find(i => i.id === itemId);
-  if (!item || !isTimedExercise(item)) return;
-  ensureSetsData(item);
-  const set = item.setsData.find(s => s.setNumber === setNumber);
-  if (!set) return;
-
-  set.durationSeconds = Math.max(1, Math.min(3600, (Number(set.durationSeconds) || item.targetDurationSeconds) + delta));
-  if (!set.completed) set.completedDurationSeconds = set.durationSeconds;
+function setExerciseTargetDuration(item, value) {
+  const parsed = parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return;
+  item.targetDurationSeconds = Math.max(1, Math.min(3600, parsed));
+  item.setsData.forEach(set => {
+    set.durationSeconds = item.targetDurationSeconds;
+    if (!set.completed) set.completedDurationSeconds = item.targetDurationSeconds;
+  });
   saveWorkoutsToStorage();
   renderExerciseList();
 }
 
-function updateSetDurationDirect(itemId, setNumber, val) {
+function adjustExerciseTargetDuration(itemId, delta) {
   const items = AppState.workouts[AppState.currentTab];
   const item = items.find(i => i.id === itemId);
   if (!item || !isTimedExercise(item)) return;
   ensureSetsData(item);
-  const set = item.setsData.find(s => s.setNumber === setNumber);
-  if (!set) return;
+  setExerciseTargetDuration(item, Number(item.targetDurationSeconds) + delta);
+}
 
-  const parsed = parseInt(val, 10);
-  if (Number.isFinite(parsed)) {
-    set.durationSeconds = Math.max(1, Math.min(3600, parsed));
-    if (!set.completed) set.completedDurationSeconds = set.durationSeconds;
-    saveWorkoutsToStorage();
-    renderExerciseList();
-  }
+function updateExerciseTargetDurationDirect(itemId, val) {
+  const items = AppState.workouts[AppState.currentTab];
+  const item = items.find(i => i.id === itemId);
+  if (!item || !isTimedExercise(item)) return;
+  ensureSetsData(item);
+  setExerciseTargetDuration(item, val);
 }
 
 function updateSetActualDurationDirect(itemId, setNumber, val) {
@@ -973,36 +997,59 @@ function recordSet(itemId, setNumber) {
 
   const targetMet = setHasMetTarget(item, set);
   const result = isTimedExercise(item)
-    ? `${set.completedDurationSeconds}/${set.durationSeconds} s`
+    ? `${set.completedDurationSeconds}/${set.durationSeconds} s${item.durationPerSide ? ' na každou stranu' : ''}`
     : `${set.completedReps}/${set.reps} opakování`;
   showToast(targetMet
     ? `Série ${setNumber} zapsána · ${result}, cíl splněn.`
-    : `Série ${setNumber} zapsána · ${result}, cíl nesplněn. Váha zůstane.`);
+    : `Série ${setNumber} zapsána · ${result}, cíl nesplněn. Přírůstek se nepoužije.`);
 }
 
 // Aplikování progresivního přetížení na konkrétní cvik
 function applyProgression(itemId) {
   const items = AppState.workouts[AppState.currentTab];
   const item = items.find(i => i.id === itemId);
-  if (!item || isTimedExercise(item) || item.trackWeight === false) return;
+  if (!item) return;
   ensureSetsData(item);
   if (!item.setsData.every(s => setHasMetTarget(item, s))) return;
 
-  const inc = parseFloat(item.progressionIncrementKg) || 2.5;
-
-  item.setsData.forEach(s => {
-    s.weightKg = Math.round((s.weightKg + inc) * 10) / 10;
-    s.completed = false;
-    s.lastCompletedReps = s.completedReps;
-    s.completedReps = s.reps;
-  });
-
-  item.weightKg = item.setsData[0].weightKg;
+  const progression = getProgressionSettings(item);
+  const inc = progression.value;
+  if (isTimedExercise(item)) {
+    item.targetDurationSeconds = Math.min(3600, Number(item.targetDurationSeconds) + inc);
+    item.setsData.forEach(s => {
+      s.lastCompletedDurationSeconds = s.completedDurationSeconds;
+      s.durationSeconds = item.targetDurationSeconds;
+      s.completedDurationSeconds = item.targetDurationSeconds;
+      s.completed = false;
+    });
+  } else if (item.trackWeight === false) {
+    item.targetReps = Math.min(100, Number(item.targetReps) + inc);
+    item.setsData.forEach(s => {
+      s.lastCompletedReps = s.completedReps;
+      s.reps = item.targetReps;
+      s.completedReps = item.targetReps;
+      s.completed = false;
+    });
+  } else {
+    item.setsData.forEach(s => {
+      s.weightKg = Math.round((s.weightKg + inc) * 10) / 10;
+      s.completed = false;
+      s.lastCompletedReps = s.completedReps;
+      s.completedReps = s.reps;
+    });
+    item.weightKg = item.setsData[0].weightKg;
+  }
   saveWorkoutsToStorage();
   renderExerciseList();
 
-  const preview = item.setsData.map(s => `${Number(s.weightKg).toFixed(1).replace('.0', '')} kg`).join(', ');
-  showToast(`Váhy navýšeny na příště: ${preview} (+${inc} kg) 💪`);
+  if (isTimedExercise(item)) {
+    showToast(`Časový cíl zvýšen na ${item.targetDurationSeconds} s (+${inc} s) 💪`);
+  } else if (item.trackWeight === false) {
+    showToast(`Cíl zvýšen na ${item.targetReps} opakování (+${inc}) 💪`);
+  } else {
+    const preview = item.setsData.map(s => `${Number(s.weightKg).toFixed(1).replace('.0', '')} kg`).join(', ');
+    showToast(`Váhy navýšeny na příště: ${preview} (+${inc} kg) 💪`);
+  }
 }
 
 // Globální dokončení tréninku a navýšení vah na příště
@@ -1049,12 +1096,21 @@ function finishWorkoutAndProgress() {
     ensureSetsData(item);
     const allDone = item.setsData.every(s => s.completed);
     const allTargetsMet = allDone && item.setsData.every(s => setHasMetTarget(item, s));
-    const inc = parseFloat(item.progressionIncrementKg) || 2.5;
+    const progression = getProgressionSettings(item);
+    const inc = progression.value;
 
     if (allDone) {
       completedCount++;
       if (!allTargetsMet) missedCount++;
-      if (allTargetsMet && !isTimedExercise(item) && item.trackWeight !== false) {
+      if (allTargetsMet && isTimedExercise(item)) {
+        item.targetDurationSeconds = Math.min(3600, Number(item.targetDurationSeconds) + inc);
+        item.setsData.forEach(s => s.durationSeconds = item.targetDurationSeconds);
+        progressedCount++;
+      } else if (allTargetsMet && item.trackWeight === false) {
+        item.targetReps = Math.min(100, Number(item.targetReps) + inc);
+        item.setsData.forEach(s => s.reps = item.targetReps);
+        progressedCount++;
+      } else if (allTargetsMet) {
         item.setsData.forEach(s => {
           s.weightKg = Math.round((s.weightKg + inc) * 10) / 10;
         });
@@ -1068,8 +1124,13 @@ function finishWorkoutAndProgress() {
         else s.lastCompletedReps = s.completedReps;
       }
       s.completed = false;
-      if (isTimedExercise(item)) s.completedDurationSeconds = s.durationSeconds;
-      else s.completedReps = s.reps;
+      if (isTimedExercise(item)) {
+        s.durationSeconds = item.targetDurationSeconds;
+        s.completedDurationSeconds = item.targetDurationSeconds;
+      } else {
+        s.reps = item.targetReps;
+        s.completedReps = item.targetReps;
+      }
     });
   });
 
@@ -1077,10 +1138,10 @@ function finishWorkoutAndProgress() {
   renderExerciseList();
 
   if (progressedCount > 0) {
-    showToast(`Trénink dokončen! Váhy navýšeny u ${progressedCount} cviků.${missedCount ? ` U ${missedCount} cviků zůstaly stejné.` : ''}`);
+    showToast(`Trénink dokončen! Přírůstek použit u ${progressedCount} cviků.${missedCount ? ` U ${missedCount} cviků zůstal cíl stejný.` : ''}`);
   } else if (completedCount > 0) {
     showToast(missedCount
-      ? `Trénink dokončen. U cviků s nesplněným cílem zůstaly stejné váhy.`
+      ? `Trénink dokončen. U cviků s nesplněným cílem se přírůstek nepoužil.`
       : `Trénink dokončen. Série jsou připravené na příště.`);
   } else {
     showToast(`Trénink byl resetován pro příští týden.`);
@@ -1172,8 +1233,10 @@ function adjustProgressionIncrement(itemId, delta) {
   const items = AppState.workouts[AppState.currentTab];
   const item = items.find(i => i.id === itemId);
   if (!item) return;
-  const current = parseFloat(item.progressionIncrementKg) || 2.5;
-  item.progressionIncrementKg = Math.max(0.5, Math.min(20, Math.round((current + delta) * 100) / 100));
+  ensureSetsData(item);
+  const progression = getProgressionSettings(item);
+  const precision = progression.precision;
+  item[progression.key] = Math.max(progression.min, Math.min(progression.max, Math.round((progression.value + delta) * precision) / precision));
   saveWorkoutsToStorage();
   renderExerciseList();
 }
@@ -1182,9 +1245,12 @@ function updateProgressionIncrementDirect(itemId, val) {
   const items = AppState.workouts[AppState.currentTab];
   const item = items.find(i => i.id === itemId);
   if (!item) return;
+  ensureSetsData(item);
+  const progression = getProgressionSettings(item);
   const parsed = parseFloat(val);
   if (!isNaN(parsed)) {
-    item.progressionIncrementKg = Math.max(0.5, Math.min(20, parsed));
+    const precision = progression.precision;
+    item[progression.key] = Math.max(progression.min, Math.min(progression.max, Math.round(parsed * precision) / precision));
     saveWorkoutsToStorage();
     renderExerciseList();
   }
