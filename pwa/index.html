@@ -53,8 +53,11 @@
         <div id="banner-progress-fill" class="workout-progress-bar-fill" style="width: 0%;"></div>
       </div>
       <div class="banner-footer-row">
-        <button id="btn-show-workout-history" class="history-open-btn" type="button">📅 Historie tréninků</button>
-        <span id="app-version" class="app-version">Verze 1.0.20</span>
+        <div class="banner-footer-links">
+          <button id="btn-show-workout-history" class="history-open-btn" type="button">📅 Historie tréninků</button>
+          <button id="btn-show-changelog" class="history-open-btn" type="button">🆕 Novinky</button>
+        </div>
+        <span id="app-version" class="app-version">Verze 1.0.21</span>
       </div>
     </section>
 
@@ -245,6 +248,21 @@
         <div style="width: 50px;"></div>
       </div>
       <div id="workout-history-list" class="modal-content history-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal novinek aplikace -->
+  <div id="modal-app-changelog" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button id="btn-close-changelog" class="nav-btn" type="button">Zavřít</button>
+        <span class="modal-title">Novinky</span>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="modal-content changelog-content">
+        <p class="changelog-intro">Nové funkce od první verze aplikace. Starší změny jsou shrnuté zpětně.</p>
+        <div id="app-changelog-list" class="changelog-list"></div>
+      </div>
     </div>
   </div>
 

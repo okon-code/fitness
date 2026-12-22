@@ -739,10 +739,59 @@ input[type=number] {
   margin-top: 3px;
 }
 
+.banner-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .app-version {
   color: var(--text-tertiary);
   font-size: 10px;
   line-height: 1.2;
+}
+
+.changelog-content {
+  gap: 12px;
+}
+
+.changelog-intro {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.changelog-release {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.changelog-version {
+  display: block;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.changelog-release ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.changelog-release li + li {
+  margin-top: 4px;
 }
 
 .history-list {

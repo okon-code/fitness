@@ -13,7 +13,45 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.20';
+const APP_VERSION = '1.0.21';
+const APP_CHANGELOG = [
+  {
+    version: '1.0.21',
+    features: ['Přehled nových funkcí je dostupný přímo v aplikaci vedle čísla verze.']
+  },
+  {
+    version: '1.0.20',
+    features: ['Mazání celé historie tréninků nebo jednotlivých záznamů.']
+  },
+  {
+    version: '1.0.19',
+    features: ['Nabídka přírůstku se po splnění cíle zobrazuje pod poslední sérií.']
+  },
+  {
+    version: '1.0.18',
+    features: ['Nastavení cviku sjednocuje počet sérií, přírůstek a cíl podle typu cviku: váha, opakování nebo čas.']
+  },
+  {
+    version: '1.0.16',
+    features: ['Cílový počet opakování se nastavuje jednou pro všechny série cviku.']
+  },
+  {
+    version: '1.0.15',
+    features: ['Číslo aktuální verze aplikace je vidět přímo v mobilním rozhraní.']
+  },
+  {
+    version: '1.0.2',
+    features: ['Rozšířená databáze na 47 cviků v češtině s anglickými názvy.', 'Plank a side plank se sledují podle času; leh-sed podle opakování.', 'Záznam skutečného výkonu v jednotlivých sériích a historie tréninků.']
+  },
+  {
+    version: '1.0.1',
+    features: ['Stažení zálohy tréninkových plánů a dat do souboru v zařízení.']
+  },
+  {
+    version: '1.0.0',
+    features: ['První verze aplikace: tréninkové dny, výběr cviků, plánování sérií a vah, přizpůsobování přírůstku a offline používání.']
+  }
+];
 
 const DEFAULT_DAYS = [
   {
@@ -1159,6 +1197,26 @@ function closeWorkoutHistory() {
   document.getElementById('modal-workout-history')?.classList.remove('open');
 }
 
+function openAppChangelog() {
+  renderAppChangelog();
+  document.getElementById('modal-app-changelog')?.classList.add('open');
+}
+
+function closeAppChangelog() {
+  document.getElementById('modal-app-changelog')?.classList.remove('open');
+}
+
+function renderAppChangelog() {
+  const container = document.getElementById('app-changelog-list');
+  if (!container) return;
+  container.innerHTML = APP_CHANGELOG.map(release => `
+    <article class="changelog-release">
+      <span class="changelog-version">Verze ${escapeHtml(release.version)}</span>
+      <ul>${release.features.map(feature => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
+    </article>
+  `).join('');
+}
+
 function deleteWorkoutHistoryEntry(sessionId) {
   const session = AppState.workoutHistory.find(entry => String(entry.id) === String(sessionId));
   if (!session) return;
@@ -1719,6 +1777,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-export-data').addEventListener('click', exportWorkoutData);
   document.getElementById('btn-show-workout-history').addEventListener('click', openWorkoutHistory);
   document.getElementById('btn-close-workout-history').addEventListener('click', closeWorkoutHistory);
+  document.getElementById('btn-show-changelog').addEventListener('click', openAppChangelog);
+  document.getElementById('btn-close-changelog').addEventListener('click', closeAppChangelog);
 
   // Tlačítko "+ Přidat den" v horní liště
   document.getElementById('btn-open-add-day').addEventListener('click', openAddDayModal);
