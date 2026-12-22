@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.22';
+const APP_VERSION = '1.0.23';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.23',
+    features: ['Při zapisování cviku jsou váhy všech sérií vidět v přehledu a skutečný výkon lze zapsat odděleně od plánu.']
+  },
   {
     version: '1.0.22',
     features: ['Historie tréninků u každého záznamu zobrazuje také den v týdnu.']
@@ -218,7 +222,8 @@ const AppState = {
   workoutHistory: [],
   databaseExercises: [],
   selectedCategory: 'Všechny',
-  expandedItemIds: new Set()
+  expandedItemIds: new Set(),
+  expandedSettingsItemIds: new Set()
 };
 
 function isTimedExercise(item) {
@@ -240,7 +245,9 @@ function setHasMetTarget(item, set) {
   if (isTimedExercise(item)) {
     return Number(set.completedDurationSeconds) >= Number(item.targetDurationSeconds);
   }
-  return Number(set.completedReps) >= Number(item.targetReps);
+  const repsMet = Number(set.completedReps) >= Number(item.targetReps);
+  const weightMet = item.trackWeight === false || Number(set.completedWeightKg) >= Number(set.weightKg);
+  return repsMet && weightMet;
 }
 
 // Zajištění integrity a existence pole sérií pro každý cvik
@@ -290,6 +297,7 @@ function ensureSetsData(item) {
     item.setsData.push({
       setNumber: setIdx,
       weightKg: prevWeight,
+      completedWeightKg: prevWeight,
       reps: defaultReps,
       ...(isTimed ? { durationSeconds: item.targetDurationSeconds } : {}),
       completed: false
@@ -303,6 +311,7 @@ function ensureSetsData(item) {
   item.setsData.forEach((s, idx) => {
     s.setNumber = idx + 1;
     if (s.weightKg === undefined || isNaN(s.weightKg)) s.weightKg = defaultWeight;
+    if (!Number.isFinite(Number(s.completedWeightKg))) s.completedWeightKg = Number(s.weightKg) || 0;
     s.reps = defaultReps;
     if (isTimed) s.durationSeconds = item.targetDurationSeconds;
     if (s.completed === undefined) s.completed = false;
@@ -573,6 +582,7 @@ function renderExerciseList() {
     const allCompleted = item.setsData.length > 0 && item.setsData.every(s => s.completed);
     const allTargetsMet = allCompleted && item.setsData.every(s => setHasMetTarget(item, s));
     const completedSetsCount = item.setsData.filter(s => s.completed).length;
+    const currentSetNumber = item.setsData.find(s => !s.completed)?.setNumber;
     const cardStatusClass = allTargetsMet ? 'completed' : (completedSetsCount > 0 ? 'in-progress' : '');
 
     html += `
@@ -592,7 +602,7 @@ function renderExerciseList() {
                     : '<span class="status-badge in-progress">Cíl nesplněn</span>')
                 : (completedSetsCount > 0
                     ? `<span class="status-badge in-progress">Zapsáno ${completedSetsCount}/${item.setsData.length}</span>`
-                    : `<span class="expand-tag">${isExpanded ? '▲ Skrýt' : '▼ Upravit'}</span>`)
+                    : `<span class="expand-tag">${isExpanded ? '▲ Skrýt' : (completedSetsCount > 0 ? '▶ Pokračovat' : '▶ Cvičit')}</span>`)
               }
             </div>
             
@@ -603,16 +613,34 @@ function renderExerciseList() {
           </div>
         </button>
 
-        <!-- Rozbalovací detail s plánem a záznamem skutečně odcvičených sérií -->
+        <!-- Záznam tréninku a přehled plánovaných vah -->
         <div class="exercise-detail-panel">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px;">
-            <div class="panel-title">Nastavení parametrů a sérií:</div>
+          <div class="workout-panel-heading">
+            <div class="panel-title">Záznam tréninku</div>
             <span class="status-badge ${allTargetsMet ? 'done' : (allCompleted ? 'in-progress' : '')}">
               Zapsáno ${completedSetsCount}/${item.setsData.length}${allCompleted ? (allTargetsMet ? ' · cíl splněn' : ' · cíl nesplněn') : ''}
             </span>
           </div>
 
+          <div class="exercise-plan-overview">
+            <div class="set-micro-label">Plánované série</div>
+            <div class="exercise-plan-chips">
+              ${item.setsData.map(set => {
+                const setPlan = isTimed
+                  ? `${set.setNumber}. série · ${item.targetDurationSeconds} s`
+                  : (tracksWeight
+                    ? `${set.setNumber}. série · ${Number(set.weightKg).toFixed(1).replace('.0', '')} kg`
+                    : `${set.setNumber}. série · ${item.targetReps} op.`);
+                const chipClass = set.completed ? 'is-completed' : (set.setNumber === currentSetNumber ? 'is-current' : '');
+                return `<span class="exercise-plan-chip ${chipClass}">${set.completed ? '✓ ' : ''}${setPlan}</span>`;
+              }).join('')}
+            </div>
+          </div>
+
           <!-- Společné cíle a přírůstek pro celý cvik -->
+          <details class="exercise-settings" ${AppState.expandedSettingsItemIds.has(item.id) ? 'open' : ''} ontoggle="setExerciseSettingsExpanded('${item.id}', this.open)">
+            <summary>Nastavení cviku</summary>
+            <div class="exercise-settings-content">
           <div class="row-dual-inputs">
             <div class="input-control-row">
               <div class="input-label-row">
@@ -679,27 +707,39 @@ function renderExerciseList() {
             </div>
           </div>
 
+          ${tracksWeight ? `
+            <div class="set-plan-settings">
+              <div class="set-micro-label">Plánované váhy jednotlivých sérií</div>
+              ${item.setsData.map(set => `
+                <div class="set-plan-setting-row">
+                  <span>Série ${set.setNumber}</span>
+                  <div class="micro-stepper">
+                    <button class="micro-btn" onclick="adjustSetWeight('${item.id}', ${set.setNumber}, -2.5)" aria-label="Snížit plánovanou váhu série ${set.setNumber}">−</button>
+                    <input type="number" min="0" max="500" step="0.5" class="micro-input" value="${Number(set.weightKg).toFixed(1).replace('.0', '')}" onchange="updateSetWeightDirect('${item.id}', ${set.setNumber}, this.value)" />
+                    <span class="micro-unit">kg</span>
+                    <button class="micro-btn" onclick="adjustSetWeight('${item.id}', ${set.setNumber}, 2.5)" aria-label="Zvýšit plánovanou váhu série ${set.setNumber}">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="input-control-row">
+            <span class="input-label-row">Poznámky k technice / pauzy:</span>
+            <input type="text" class="notes-input" placeholder="Např. pauza 90s, stopka dole..." value="${escapeHtml(item.notes || '')}" onchange="updateNotesDirect('${item.id}', this.value)" />
+          </div>
+          <div class="detail-actions-row"><button class="btn-delete" onclick="deleteExercise('${item.id}')">Odstranit cvik</button></div>
+
+            </div>
+          </details>
+
           <!-- Rozpis jednotlivých sérií -->
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div class="panel-title" style="margin-top: 4px;">${isTimed ? 'Jednotlivé série (čas výdrže):' : (tracksWeight ? 'Jednotlivé série (váha a opakování):' : 'Jednotlivé série (opakování):')}</div>
             ${generateSetsCardsHtml(item)}
           </div>
 
-          <!-- Poznámky k technice -->
-          <div class="input-control-row">
-            <span class="input-label-row">Poznámky k technice / pauzy:</span>
-            <input 
-              type="text" 
-              class="notes-input" 
-              placeholder="Např. pauza 90s, stopka dole..." 
-              value="${escapeHtml(item.notes || '')}"
-              onchange="updateNotesDirect('${item.id}', this.value)"
-            />
-          </div>
-
-          <!-- Akční lišta detailu -->
           <div class="detail-actions-row">
-            <button class="btn-delete" onclick="deleteExercise('${item.id}')">Odstranit cvik</button>
             <button class="btn-done" onclick="toggleExpand('${item.id}')">Hotovo</button>
           </div>
         </div>
@@ -778,6 +818,7 @@ function generateSetsCardsHtml(item) {
   const inc = progression.value;
   const allCompleted = item.setsData.length > 0 && item.setsData.every(s => s.completed);
   const allTargetsMet = allCompleted && item.setsData.every(s => setHasMetTarget(item, s));
+  const currentSetNumber = item.setsData.find(s => !s.completed)?.setNumber;
 
   let html = '';
   let progressionHtml = '';
@@ -833,9 +874,10 @@ function generateSetsCardsHtml(item) {
       ? (targetMet ? '<span class="status-badge done">Cíl splněn</span>' : '<span class="status-badge in-progress">Pod cílem</span>')
       : '';
     html += `
-      <div class="set-row-card ${targetMet ? 'completed' : (set.completed ? 'in-progress' : '')}">
+      <div id="set-row-${item.id}-${set.setNumber}" class="set-row-card ${targetMet ? 'completed' : (set.completed ? 'in-progress' : (set.setNumber === currentSetNumber ? 'current' : ''))}">
         <div class="set-row-top">
           <span class="set-badge">Série ${set.setNumber}</span>
+          ${!isTimed && tracksWeight ? `<span class="set-plan-inline">Plán ${Number(set.weightKg).toFixed(1).replace('.0', '')} kg · cíl ${item.targetReps} op.</span>` : ''}
           ${setStatus}
           ${set.completed
             ? '<button class="btn-set-check done" type="button" disabled>✓ Zapsáno</button>'
@@ -851,17 +893,17 @@ function generateSetsCardsHtml(item) {
           ` : `
             ${tracksWeight ? `
               <div class="set-micro-control">
-                <label class="set-micro-label" for="planned-weight-${item.id}-${set.setNumber}">Plánovaná váha (kg):</label>
+                <label class="set-micro-label" for="actual-weight-${item.id}-${set.setNumber}">Skutečně zvednuto (kg):</label>
                 <div class="micro-stepper">
-                  <button class="micro-btn" onclick="adjustSetWeight('${item.id}', ${set.setNumber}, -2.5)" aria-label="Snížit plánovanou váhu">−</button>
-                  <input id="planned-weight-${item.id}-${set.setNumber}" type="number" min="0" max="500" step="0.5" class="micro-input" value="${Number(set.weightKg).toFixed(1).replace('.0', '')}" onchange="updateSetWeightDirect('${item.id}', ${set.setNumber}, this.value)" />
+                  <button class="micro-btn" onclick="adjustActualSetWeight('${item.id}', ${set.setNumber}, -2.5)" aria-label="Snížit skutečnou váhu">−</button>
+                  <input id="actual-weight-${item.id}-${set.setNumber}" type="number" min="0" max="500" step="0.5" class="micro-input" value="${Number(set.completedWeightKg).toFixed(1).replace('.0', '')}" onchange="updateSetActualWeightDirect('${item.id}', ${set.setNumber}, this.value)" />
                   <span class="micro-unit">kg</span>
-                  <button class="micro-btn" onclick="adjustSetWeight('${item.id}', ${set.setNumber}, 2.5)" aria-label="Zvýšit plánovanou váhu">+</button>
+                  <button class="micro-btn" onclick="adjustActualSetWeight('${item.id}', ${set.setNumber}, 2.5)" aria-label="Zvýšit skutečnou váhu">+</button>
                 </div>
               </div>
             ` : ''}
             <div class="set-micro-control">
-              <label class="set-micro-label" for="actual-reps-${item.id}-${set.setNumber}">Odcvičeno (cíl: ${item.targetReps}):</label>
+              <label class="set-micro-label" for="actual-reps-${item.id}-${set.setNumber}">Skutečně odcvičeno (cíl: ${item.targetReps} op.):</label>
               <input id="actual-reps-${item.id}-${set.setNumber}" type="number" min="0" max="100" class="micro-input" value="${set.completedReps}" onchange="updateSetActualRepsDirect('${item.id}', ${set.setNumber}, this.value)" />
               ${set.lastCompletedReps !== undefined ? `<span class="set-micro-label">Minule: ${set.lastCompletedReps} / ${set.reps}</span>` : ''}
             </div>
@@ -893,6 +935,11 @@ function toggleExpand(itemId) {
   }
 }
 
+function setExerciseSettingsExpanded(itemId, isOpen) {
+  if (isOpen) AppState.expandedSettingsItemIds.add(itemId);
+  else AppState.expandedSettingsItemIds.delete(itemId);
+}
+
 // Úprava váhy pro konkrétní sérii
 function adjustSetWeight(itemId, setNumber, delta) {
   const items = AppState.workouts[AppState.currentTab];
@@ -904,6 +951,7 @@ function adjustSetWeight(itemId, setNumber, delta) {
 
   const current = Number(set.weightKg) || 0;
   set.weightKg = Math.max(0, Math.min(500, Math.round((current + delta) * 10) / 10));
+  if (!set.completed) set.completedWeightKg = set.weightKg;
   saveWorkoutsToStorage();
   renderExerciseList();
 }
@@ -919,8 +967,36 @@ function updateSetWeightDirect(itemId, setNumber, val) {
   const parsed = parseFloat(val);
   if (!isNaN(parsed)) {
     set.weightKg = Math.max(0, Math.min(500, parsed));
+    if (!set.completed) set.completedWeightKg = set.weightKg;
     saveWorkoutsToStorage();
     renderExerciseList();
+  }
+}
+
+function adjustActualSetWeight(itemId, setNumber, delta) {
+  const items = AppState.workouts[AppState.currentTab];
+  const item = items.find(i => i.id === itemId);
+  if (!item) return;
+  ensureSetsData(item);
+  const set = item.setsData.find(s => s.setNumber === setNumber);
+  if (!set) return;
+  set.completedWeightKg = Math.max(0, Math.min(500, Math.round(((Number(set.completedWeightKg) || 0) + delta) * 10) / 10));
+  saveWorkoutsToStorage();
+  renderExerciseList();
+}
+
+function updateSetActualWeightDirect(itemId, setNumber, val) {
+  const items = AppState.workouts[AppState.currentTab];
+  const item = items.find(i => i.id === itemId);
+  if (!item || item.trackWeight === false) return;
+  ensureSetsData(item);
+  const set = item.setsData.find(s => s.setNumber === setNumber);
+  if (!set) return;
+  const parsed = parseFloat(val);
+  if (Number.isFinite(parsed)) {
+    set.completedWeightKg = Math.max(0, Math.min(500, parsed));
+    saveWorkoutsToStorage();
+    if (set.completed) renderExerciseList();
   }
 }
 
@@ -1028,6 +1104,11 @@ function recordSet(itemId, setNumber) {
       set.completedDurationSeconds = Math.max(0, Math.min(3600, actualSeconds));
     }
   } else {
+    if (item.trackWeight !== false) {
+      const actualWeightInput = document.getElementById(`actual-weight-${itemId}-${setNumber}`);
+      const actualWeight = parseFloat(actualWeightInput?.value ?? set.completedWeightKg);
+      if (Number.isFinite(actualWeight)) set.completedWeightKg = Math.max(0, Math.min(500, actualWeight));
+    }
     const actualInput = document.getElementById(`actual-reps-${itemId}-${setNumber}`);
     const actualReps = parseInt(actualInput?.value ?? set.completedReps, 10);
     if (Number.isFinite(actualReps)) {
@@ -1038,11 +1119,16 @@ function recordSet(itemId, setNumber) {
   set.completed = true;
   saveWorkoutsToStorage();
   renderExerciseList();
+  const nextSet = item.setsData.find(next => !next.completed);
+  const scrollTarget = nextSet
+    ? document.getElementById(`set-row-${itemId}-${nextSet.setNumber}`)
+    : document.querySelector(`#card-${itemId} .progression-banner`);
+  if (scrollTarget) setTimeout(() => scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
 
   const targetMet = setHasMetTarget(item, set);
   const result = isTimedExercise(item)
     ? `${set.completedDurationSeconds}/${set.durationSeconds} s${item.durationPerSide ? ' na každou stranu' : ''}`
-    : `${set.completedReps}/${set.reps} opakování`;
+    : `${item.trackWeight === false ? '' : `${Number(set.completedWeightKg).toFixed(1).replace('.0', '')} kg · `}${set.completedReps}/${set.reps} opakování`;
   showToast(targetMet
     ? `Série ${setNumber} zapsána · ${result}, cíl splněn.`
     : `Série ${setNumber} zapsána · ${result}, cíl nesplněn. Přírůstek se nepoužije.`);
@@ -1076,7 +1162,9 @@ function applyProgression(itemId) {
     });
   } else {
     item.setsData.forEach(s => {
-      s.weightKg = Math.round((s.weightKg + inc) * 10) / 10;
+      s.lastCompletedWeightKg = Number(s.completedWeightKg) || Number(s.weightKg) || 0;
+      s.weightKg = Math.round((s.lastCompletedWeightKg + inc) * 10) / 10;
+      s.completedWeightKg = s.weightKg;
       s.completed = false;
       s.lastCompletedReps = s.completedReps;
       s.completedReps = s.reps;
@@ -1124,7 +1212,8 @@ function finishWorkoutAndProgress() {
             setNumber: set.setNumber,
             completed: Boolean(set.completed),
             targetMet: setHasMetTarget(item, set),
-            weightKg: Number(set.weightKg) || 0,
+            weightKg: Number(set.completedWeightKg) || 0,
+            plannedWeightKg: Number(set.weightKg) || 0,
             targetReps: Number(set.reps) || 0,
             completedReps: Number(set.completedReps) || 0,
             targetDurationSeconds: Number(set.durationSeconds) || 0,
@@ -1156,7 +1245,8 @@ function finishWorkoutAndProgress() {
         progressedCount++;
       } else if (allTargetsMet) {
         item.setsData.forEach(s => {
-          s.weightKg = Math.round((s.weightKg + inc) * 10) / 10;
+          s.weightKg = Math.round(((Number(s.completedWeightKg) || Number(s.weightKg)) + inc) * 10) / 10;
+          s.completedWeightKg = s.weightKg;
         });
         item.weightKg = item.setsData[0].weightKg;
         progressedCount++;
@@ -1174,6 +1264,7 @@ function finishWorkoutAndProgress() {
       } else {
         s.reps = item.targetReps;
         s.completedReps = item.targetReps;
+        if (item.trackWeight !== false) s.completedWeightKg = Number(s.weightKg) || 0;
       }
     });
   });
@@ -1274,7 +1365,11 @@ function renderWorkoutHistory() {
         }
         const reps = Number(set.completedReps) || 0;
         const target = Number(set.targetReps) || 0;
-        const weight = exercise.trackWeight ? `${Number(set.weightKg).toFixed(1).replace('.0', '')} kg × ` : '';
+        const actualWeight = Number(set.weightKg) || 0;
+        const plannedWeight = Number(set.plannedWeightKg ?? set.weightKg) || 0;
+        const weight = exercise.trackWeight
+          ? `${actualWeight.toFixed(1).replace('.0', '')} kg${actualWeight !== plannedWeight ? ` (plán ${plannedWeight.toFixed(1).replace('.0', '')} kg)` : ''} × `
+          : '';
         return `S${set.setNumber}: ${weight}${reps}${target && reps < target ? ` / ${target}` : ''}`;
       }).join(' · ');
       return `<div class="history-exercise"><strong>${escapeHtml(exercise.name || 'Cvik')}</strong><span>${setResults}</span></div>`;
