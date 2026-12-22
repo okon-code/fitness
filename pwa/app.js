@@ -13,7 +13,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.14';
+const APP_VERSION = '1.0.16';
 
 const DEFAULT_DAYS = [
   {
@@ -188,14 +188,25 @@ function setHasMetTarget(item, set) {
   if (isTimedExercise(item)) {
     return Number(set.completedDurationSeconds) >= Number(set.durationSeconds);
   }
-  return Number(set.completedReps) >= Number(set.reps);
+  return Number(set.completedReps) >= Number(item.targetReps);
 }
 
 // Zajištění integrity a existence pole sérií pro každý cvik
 function ensureSetsData(item) {
   const count = parseInt(item.targetSets, 10) || 3;
   const defaultWeight = parseFloat(item.weightKg) || 0;
-  const defaultReps = parseInt(item.targetReps, 10) || 10;
+  const savedSetReps = Array.isArray(item.setsData)
+    ? item.setsData.map(set => parseInt(set.reps, 10)).filter(reps => Number.isFinite(reps) && reps > 0)
+    : [];
+  const firstSetReps = savedSetReps[0] || 10;
+  let defaultReps = Math.max(1, Math.min(100, parseInt(item.targetReps, 10) || firstSetReps));
+  if (!isTimedExercise(item)) {
+    if (item.repTargetModeVersion !== 1 && savedSetReps.length > 0 && savedSetReps.every(reps => reps === savedSetReps[0])) {
+      defaultReps = Math.max(1, Math.min(100, savedSetReps[0]));
+    }
+    item.targetReps = defaultReps;
+    item.repTargetModeVersion = 1;
+  }
   const isTimed = isTimedExercise(item);
   if (isTimed) {
     item.trackingType = 'time';
@@ -229,7 +240,7 @@ function ensureSetsData(item) {
   item.setsData.forEach((s, idx) => {
     s.setNumber = idx + 1;
     if (s.weightKg === undefined || isNaN(s.weightKg)) s.weightKg = defaultWeight;
-    if (s.reps === undefined || isNaN(s.reps)) s.reps = defaultReps;
+    s.reps = defaultReps;
     if (isTimed && (!Number.isFinite(Number(s.durationSeconds)) || Number(s.durationSeconds) < 1)) {
       s.durationSeconds = item.targetDurationSeconds;
     }
@@ -537,7 +548,7 @@ function renderExerciseList() {
             </span>
           </div>
 
-          <!-- Globální počet sérií a krok progresu -->
+          <!-- Společný cíl opakování, počet sérií a krok progresu -->
           <div class="row-dual-inputs ${isTimed ? 'single-control' : ''}">
             <div class="input-control-row">
               <div class="input-label-row">
@@ -557,6 +568,29 @@ function renderExerciseList() {
                 <button class="stepper-btn" onclick="adjustGlobalSets('${item.id}', 1)" aria-label="Zvýšit série">+</button>
               </div>
             </div>
+
+            ${isTimed ? '' : `
+            <div class="input-control-row">
+              <div class="input-label-row">
+                <span>Cíl opakování pro každou sérii</span>
+                <span class="unit-badge">opakování</span>
+              </div>
+              <div class="stepper-row">
+                <button class="stepper-btn" onclick="adjustExerciseTargetReps('${item.id}', -1)" aria-label="Snížit cíl opakování">−</button>
+                <div class="stepper-field-container">
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    class="stepper-field"
+                    value="${item.targetReps || 10}"
+                    onchange="updateExerciseTargetRepsDirect('${item.id}', this.value)"
+                  />
+                </div>
+                <button class="stepper-btn" onclick="adjustExerciseTargetReps('${item.id}', 1)" aria-label="Zvýšit cíl opakování">+</button>
+              </div>
+            </div>
+            `}
 
             ${isTimed || !tracksWeight ? '' : `
             <div class="input-control-row">
@@ -757,16 +791,7 @@ function generateSetsCardsHtml(item) {
               </div>
             ` : ''}
             <div class="set-micro-control">
-              <label class="set-micro-label" for="target-reps-${item.id}-${set.setNumber}">Cíl opakování:</label>
-              <div class="micro-stepper">
-                <button class="micro-btn" onclick="adjustSetReps('${item.id}', ${set.setNumber}, -1)" aria-label="Snížit cíl opakování">−</button>
-                <input id="target-reps-${item.id}-${set.setNumber}" type="number" min="1" max="100" class="micro-input" value="${set.reps}" onchange="updateSetRepsDirect('${item.id}', ${set.setNumber}, this.value)" />
-                <span class="micro-unit">opakování</span>
-                <button class="micro-btn" onclick="adjustSetReps('${item.id}', ${set.setNumber}, 1)" aria-label="Zvýšit cíl opakování">+</button>
-              </div>
-            </div>
-            <div class="set-micro-control">
-              <label class="set-micro-label" for="actual-reps-${item.id}-${set.setNumber}">Odcvičeno:</label>
+              <label class="set-micro-label" for="actual-reps-${item.id}-${set.setNumber}">Odcvičeno (cíl: ${item.targetReps}):</label>
               <input id="actual-reps-${item.id}-${set.setNumber}" type="number" min="0" max="100" class="micro-input" value="${set.completedReps}" onchange="updateSetActualRepsDirect('${item.id}', ${set.setNumber}, this.value)" />
               ${set.lastCompletedReps !== undefined ? `<span class="set-micro-label">Minule: ${set.lastCompletedReps} / ${set.reps}</span>` : ''}
             </div>
@@ -828,37 +853,33 @@ function updateSetWeightDirect(itemId, setNumber, val) {
   }
 }
 
-// Úprava opakování pro konkrétní sérii
-function adjustSetReps(itemId, setNumber, delta) {
-  const items = AppState.workouts[AppState.currentTab];
-  const item = items.find(i => i.id === itemId);
-  if (!item) return;
-  ensureSetsData(item);
-  const set = item.setsData.find(s => s.setNumber === setNumber);
-  if (!set) return;
-
-  const current = parseInt(set.reps, 10) || 1;
-  set.reps = Math.max(1, Math.min(100, current + delta));
-  if (!set.completed) set.completedReps = set.reps;
+// Úprava společného cíle opakování pro celý cvik
+function setExerciseTargetReps(item, value) {
+  const parsed = parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return;
+  item.targetReps = Math.max(1, Math.min(100, parsed));
+  item.setsData.forEach(set => {
+    set.reps = item.targetReps;
+    if (!set.completed) set.completedReps = item.targetReps;
+  });
   saveWorkoutsToStorage();
   renderExerciseList();
 }
 
-function updateSetRepsDirect(itemId, setNumber, val) {
+function adjustExerciseTargetReps(itemId, delta) {
   const items = AppState.workouts[AppState.currentTab];
   const item = items.find(i => i.id === itemId);
   if (!item) return;
   ensureSetsData(item);
-  const set = item.setsData.find(s => s.setNumber === setNumber);
-  if (!set) return;
+  setExerciseTargetReps(item, (Number(item.targetReps) || 10) + delta);
+}
 
-  const parsed = parseInt(val, 10);
-  if (!isNaN(parsed)) {
-    set.reps = Math.max(1, Math.min(100, parsed));
-    if (!set.completed) set.completedReps = set.reps;
-    saveWorkoutsToStorage();
-    renderExerciseList();
-  }
+function updateExerciseTargetRepsDirect(itemId, val) {
+  const items = AppState.workouts[AppState.currentTab];
+  const item = items.find(i => i.id === itemId);
+  if (!item) return;
+  ensureSetsData(item);
+  setExerciseTargetReps(item, val);
 }
 
 function updateSetActualRepsDirect(itemId, setNumber, val) {
