@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.21';
+const APP_VERSION = '1.0.22';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.22',
+    features: ['Historie tréninků u každého záznamu zobrazuje také den v týdnu.']
+  },
   {
     version: '1.0.21',
     features: ['Přehled nových funkcí je dostupný přímo v aplikaci vedle čísla verze.']
@@ -1255,7 +1259,7 @@ function renderWorkoutHistory() {
   container.innerHTML = history.map(session => {
     const date = new Date(session.completedAt);
     const dateLabel = Number.isNaN(date.getTime()) ? 'Neznámé datum' : date.toLocaleString('cs-CZ', {
-      day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
     const loggedSets = (session.exercises || []).reduce((total, exercise) =>
       total + (exercise.sets || []).filter(set => set.completed).length, 0);
