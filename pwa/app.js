@@ -871,7 +871,7 @@ function updateSetActualRepsDirect(itemId, setNumber, val) {
   if (Number.isFinite(parsed)) {
     set.completedReps = Math.max(0, Math.min(100, parsed));
     saveWorkoutsToStorage();
-    renderExerciseList();
+    if (set.completed) renderExerciseList();
   }
 }
 
@@ -918,7 +918,7 @@ function updateSetActualDurationDirect(itemId, setNumber, val) {
   if (Number.isFinite(parsed)) {
     set.completedDurationSeconds = Math.max(0, Math.min(3600, parsed));
     saveWorkoutsToStorage();
-    renderExerciseList();
+    if (set.completed) renderExerciseList();
   }
 }
 
@@ -930,12 +930,31 @@ function recordSet(itemId, setNumber) {
   const set = item.setsData.find(s => s.setNumber === setNumber);
   if (!set) return;
 
+  if (isTimedExercise(item)) {
+    const actualInput = document.getElementById(`actual-time-${itemId}-${setNumber}`);
+    const actualSeconds = parseInt(actualInput?.value ?? set.completedDurationSeconds, 10);
+    if (Number.isFinite(actualSeconds)) {
+      set.completedDurationSeconds = Math.max(0, Math.min(3600, actualSeconds));
+    }
+  } else {
+    const actualInput = document.getElementById(`actual-reps-${itemId}-${setNumber}`);
+    const actualReps = parseInt(actualInput?.value ?? set.completedReps, 10);
+    if (Number.isFinite(actualReps)) {
+      set.completedReps = Math.max(0, Math.min(100, actualReps));
+    }
+  }
+
   set.completed = true;
   saveWorkoutsToStorage();
   renderExerciseList();
 
   const targetMet = setHasMetTarget(item, set);
-  showToast(targetMet ? `Série ${setNumber} zapsána · cíl splněn.` : `Série ${setNumber} zapsána · příště stejná váha.`);
+  const result = isTimedExercise(item)
+    ? `${set.completedDurationSeconds}/${set.durationSeconds} s`
+    : `${set.completedReps}/${set.reps} opakování`;
+  showToast(targetMet
+    ? `Série ${setNumber} zapsána · ${result}, cíl splněn.`
+    : `Série ${setNumber} zapsána · ${result}, cíl nesplněn. Váha zůstane.`);
 }
 
 // Aplikování progresivního přetížení na konkrétní cvik
