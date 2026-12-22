@@ -13,6 +13,8 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
+const APP_VERSION = '1.0.14';
+
 const DEFAULT_DAYS = [
   {
     id: "workout_a",
@@ -1585,6 +1587,9 @@ function escapeHtml(str) {
 
 // Inicializace event listenerů
 document.addEventListener('DOMContentLoaded', () => {
+  const versionLabel = document.getElementById('app-version');
+  if (versionLabel) versionLabel.textContent = `Verze ${APP_VERSION}`;
+
   loadWorkoutsFromStorage();
   loadExerciseDatabase();
   renderTabBar();

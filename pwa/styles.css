@@ -722,7 +722,6 @@ input[type=number] {
 }
 
 .history-open-btn {
-  align-self: flex-end;
   border: 0;
   background: transparent;
   color: var(--primary);
@@ -731,6 +730,19 @@ input[type=number] {
   font-weight: 600;
   padding: 4px 0 0;
   cursor: pointer;
+}
+
+.banner-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+.app-version {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.2;
 }
 
 .history-list {
