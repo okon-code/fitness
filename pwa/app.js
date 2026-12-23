@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.23';
+const APP_VERSION = '1.0.24';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.24',
+    features: ['Cvik lze odstranit z libovolného tréninkového dne a přesunout na libovolné pořadí v jeho seznamu.']
+  },
   {
     version: '1.0.23',
     features: ['Při zapisování cviku jsou váhy všech sérií vidět v přehledu a skutečný výkon lze zapsat odděleně od plánu.']
@@ -622,6 +626,17 @@ function renderExerciseList() {
             </span>
           </div>
 
+          <div class="exercise-management-row">
+            <label class="exercise-order-control" for="exercise-order-${item.id}">
+              <span>Pořadí v tomto dni</span>
+              <select id="exercise-order-${item.id}" onchange="moveExerciseToPosition('${item.id}', this.value)">
+                <option value="" selected disabled>${itemNumber}. pozice</option>
+                ${items.map((_, targetIndex) => targetIndex === index ? '' : `<option value="${targetIndex + 1}">${targetIndex + 1}. pozice</option>`).join('')}
+              </select>
+            </label>
+            <button class="btn-delete exercise-delete-btn" type="button" onclick="deleteExercise('${item.id}')">Odstranit z tohoto dne</button>
+          </div>
+
           <div class="exercise-plan-overview">
             <div class="set-micro-label">Plánované série</div>
             <div class="exercise-plan-chips">
@@ -728,8 +743,6 @@ function renderExerciseList() {
             <span class="input-label-row">Poznámky k technice / pauzy:</span>
             <input type="text" class="notes-input" placeholder="Např. pauza 90s, stopka dole..." value="${escapeHtml(item.notes || '')}" onchange="updateNotesDirect('${item.id}', this.value)" />
           </div>
-          <div class="detail-actions-row"><button class="btn-delete" onclick="deleteExercise('${item.id}')">Odstranit cvik</button></div>
-
             </div>
           </details>
 
@@ -768,32 +781,19 @@ function renderExerciseList() {
   updateScheduleBanner();
 }
 
-// Posun cviku nahoru v pořadí (při obsazených strojích)
-function moveExerciseUp(itemId) {
-  const list = AppState.workouts[AppState.currentTab];
-  const idx = list.findIndex(i => i.id === itemId);
-  if (idx > 0) {
-    const temp = list[idx];
-    list[idx] = list[idx - 1];
-    list[idx - 1] = temp;
-    saveWorkoutsToStorage();
-    renderExerciseList();
-    showToast(`Cvik "${temp.name}" posunut nahoru`);
-  }
-}
+function moveExerciseToPosition(itemId, positionValue) {
+  const items = AppState.workouts[AppState.currentTab];
+  if (!Array.isArray(items)) return;
+  const currentIndex = items.findIndex(item => item.id === itemId);
+  const targetIndex = Number.parseInt(positionValue, 10) - 1;
+  if (currentIndex < 0 || !Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= items.length || currentIndex === targetIndex) return;
 
-// Posun cviku dolů v pořadí
-function moveExerciseDown(itemId) {
-  const list = AppState.workouts[AppState.currentTab];
-  const idx = list.findIndex(i => i.id === itemId);
-  if (idx > -1 && idx < list.length - 1) {
-    const temp = list[idx];
-    list[idx] = list[idx + 1];
-    list[idx + 1] = temp;
-    saveWorkoutsToStorage();
-    renderExerciseList();
-    showToast(`Cvik "${temp.name}" posunut dolů`);
-  }
+  const [item] = items.splice(currentIndex, 1);
+  items.splice(targetIndex, 0, item);
+  saveWorkoutsToStorage();
+  renderExerciseList();
+  setTimeout(() => document.getElementById(`card-${itemId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  showToast(`Cvik „${item.name}“ přesunut na ${targetIndex + 1}. pozici.`);
 }
 
 // Rychlé označení všech sérií v cviku najednou
@@ -1453,12 +1453,18 @@ function updateNotesDirect(itemId, val) {
 }
 
 function deleteExercise(itemId) {
-  if (confirm("Opravdu chcete tento cvik odstranit ze seznamu?")) {
-    AppState.workouts[AppState.currentTab] = AppState.workouts[AppState.currentTab].filter(i => i.id !== itemId);
+  const items = AppState.workouts[AppState.currentTab] || [];
+  const item = items.find(exercise => exercise.id === itemId);
+  if (!item) return;
+  const activeDay = AppState.days.find(day => day.id === AppState.currentTab);
+  const dayTitle = activeDay?.title || 'tento trénink';
+  if (confirm(`Opravdu odstranit cvik „${item.name}“ z tréninkového dne „${dayTitle}“? Historie tréninků zůstane zachovaná.`)) {
+    AppState.workouts[AppState.currentTab] = items.filter(i => i.id !== itemId);
     AppState.expandedItemIds.delete(itemId);
+    AppState.expandedSettingsItemIds.delete(itemId);
     saveWorkoutsToStorage();
     renderExerciseList();
-    showToast("Cvik byl odstraněn");
+    showToast(`Cvik „${item.name}“ byl odebrán z dne „${dayTitle}“.`);
   }
 }
 

@@ -1,5 +1,5 @@
 // Service Worker pro 100% offline fungování aplikace Silový Trénink
-const CACHE_NAME = 'silovy-trenink-v23';
+const CACHE_NAME = 'silovy-trenink-v24';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

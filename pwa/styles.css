@@ -1003,6 +1003,39 @@ input[type=number] {
   gap: 8px;
 }
 
+.exercise-management-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.exercise-order-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.exercise-order-control select {
+  min-height: 40px;
+  min-width: 128px;
+  padding: 0 10px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font: inherit;
+}
+
+.exercise-delete-btn {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
 .exercise-plan-overview {
   display: flex;
   flex-direction: column;
