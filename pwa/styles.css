@@ -1106,6 +1106,16 @@ input[type=number] {
   padding: 0 10px 10px;
 }
 
+.exercise-setup-hint {
+  padding: 10px 12px;
+  border: 1px dashed rgba(var(--primary-rgb), 0.35);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: rgba(var(--primary-rgb), 0.06);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .set-plan-settings {
   display: flex;
   flex-direction: column;

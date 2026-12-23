@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.24';
+const APP_VERSION = '1.0.25';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.25',
+    features: ['Nově přidaný cvik otevře nejprve nastavení; záznam jednotlivých sérií se ukáže až po zavření nastavení.']
+  },
   {
     version: '1.0.24',
     features: ['Cvik lze odstranit z libovolného tréninkového dne a přesunout na libovolné pořadí v jeho seznamu.']
@@ -227,7 +231,8 @@ const AppState = {
   databaseExercises: [],
   selectedCategory: 'Všechny',
   expandedItemIds: new Set(),
-  expandedSettingsItemIds: new Set()
+  expandedSettingsItemIds: new Set(),
+  settingsFirstItemIds: new Set()
 };
 
 function isTimedExercise(item) {
@@ -580,6 +585,7 @@ function renderExerciseList() {
     const progression = getProgressionSettings(item);
     const itemNumber = index + 1;
     const isExpanded = AppState.expandedItemIds.has(item.id);
+    const settingsFirst = AppState.settingsFirstItemIds.has(item.id);
     const summaryText = getItemSummaryText(item);
     
     // Vyhodnocení stavu splnění
@@ -746,11 +752,12 @@ function renderExerciseList() {
             </div>
           </details>
 
-          <!-- Rozpis jednotlivých sérií -->
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div class="panel-title" style="margin-top: 4px;">${isTimed ? 'Jednotlivé série (čas výdrže):' : (tracksWeight ? 'Jednotlivé série (váha a opakování):' : 'Jednotlivé série (opakování):')}</div>
-            ${generateSetsCardsHtml(item)}
-          </div>
+          ${settingsFirst
+            ? '<div class="exercise-setup-hint">Nejprve nastav počet sérií, cíl a případné váhy. Po zavření nastavení se zobrazí jednotlivé série k zapisování.</div>'
+            : `<div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="panel-title" style="margin-top: 4px;">${isTimed ? 'Jednotlivé série (čas výdrže):' : (tracksWeight ? 'Jednotlivé série (váha a opakování):' : 'Jednotlivé série (opakování):')}</div>
+                ${generateSetsCardsHtml(item)}
+              </div>`}
 
           <div class="detail-actions-row">
             <button class="btn-done" onclick="toggleExpand('${item.id}')">Hotovo</button>
@@ -937,7 +944,10 @@ function toggleExpand(itemId) {
 
 function setExerciseSettingsExpanded(itemId, isOpen) {
   if (isOpen) AppState.expandedSettingsItemIds.add(itemId);
-  else AppState.expandedSettingsItemIds.delete(itemId);
+  else {
+    AppState.expandedSettingsItemIds.delete(itemId);
+    if (AppState.settingsFirstItemIds.delete(itemId)) renderExerciseList();
+  }
 }
 
 // Úprava váhy pro konkrétní sérii
@@ -1462,6 +1472,7 @@ function deleteExercise(itemId) {
     AppState.workouts[AppState.currentTab] = items.filter(i => i.id !== itemId);
     AppState.expandedItemIds.delete(itemId);
     AppState.expandedSettingsItemIds.delete(itemId);
+    AppState.settingsFirstItemIds.delete(itemId);
     saveWorkoutsToStorage();
     renderExerciseList();
     showToast(`Cvik „${item.name}“ byl odebrán z dne „${dayTitle}“.`);
@@ -1715,6 +1726,8 @@ function addExerciseFromDatabase(exerciseId) {
 
   AppState.workouts[AppState.currentTab].push(newItem);
   AppState.expandedItemIds.add(newItem.id);
+  AppState.expandedSettingsItemIds.add(newItem.id);
+  AppState.settingsFirstItemIds.add(newItem.id);
   saveWorkoutsToStorage();
   closeAddExerciseModal();
   renderExerciseList();
@@ -1789,6 +1802,8 @@ function saveCustomExercise() {
 
   AppState.workouts[AppState.currentTab].push(newItem);
   AppState.expandedItemIds.add(newItem.id);
+  AppState.expandedSettingsItemIds.add(newItem.id);
+  AppState.settingsFirstItemIds.add(newItem.id);
   saveWorkoutsToStorage();
 
   // Reset
