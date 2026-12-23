@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.25';
+const APP_VERSION = '1.0.26';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.26',
+    features: ['Názvy tréninků a cviků jsou výraznější, plánované hodnoty větší a pomocné popisky kontrastnější.']
+  },
   {
     version: '1.0.25',
     features: ['Nově přidaný cvik otevře nejprve nastavení; záznam jednotlivých sérií se ukáže až po zavření nastavení.']
