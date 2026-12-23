@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.26';
+const APP_VERSION = '1.0.27';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.27',
+    features: ['Odstraněn souhrnný rámeček plánovaných sérií; nastavení cviku a zápis sérií zůstávají beze změny.']
+  },
   {
     version: '1.0.26',
     features: ['Názvy tréninků a cviků jsou výraznější, plánované hodnoty větší a pomocné popisky kontrastnější.']
@@ -645,21 +649,6 @@ function renderExerciseList() {
               </select>
             </label>
             <button class="btn-delete exercise-delete-btn" type="button" onclick="deleteExercise('${item.id}')">Odstranit z tohoto dne</button>
-          </div>
-
-          <div class="exercise-plan-overview">
-            <div class="set-micro-label">Plánované série</div>
-            <div class="exercise-plan-chips">
-              ${item.setsData.map(set => {
-                const setPlan = isTimed
-                  ? `${set.setNumber}. série · ${item.targetDurationSeconds} s`
-                  : (tracksWeight
-                    ? `${set.setNumber}. série · ${Number(set.weightKg).toFixed(1).replace('.0', '')} kg`
-                    : `${set.setNumber}. série · ${item.targetReps} op.`);
-                const chipClass = set.completed ? 'is-completed' : (set.setNumber === currentSetNumber ? 'is-current' : '');
-                return `<span class="exercise-plan-chip ${chipClass}">${set.completed ? '✓ ' : ''}${setPlan}</span>`;
-              }).join('')}
-            </div>
           </div>
 
           <!-- Společné cíle a přírůstek pro celý cvik -->
