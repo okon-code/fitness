@@ -13,8 +13,13 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.33';
+const APP_VERSION = '1.0.34';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.34',
+    date: '2026-11-30',
+    features: ['Cvik Shyby na hrazdě má sjednocený český a anglický název v databázi.']
+  },
   {
     version: '1.0.33',
     date: '2026-11-30',
