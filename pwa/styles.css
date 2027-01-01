@@ -792,6 +792,30 @@ input[type=number] {
   padding-bottom: max(20px, var(--safe-bottom));
 }
 
+.ai-plan-prompt-content {
+  padding-bottom: max(20px, var(--safe-bottom));
+}
+
+.ai-plan-prompt-text {
+  width: 100%;
+  min-height: 250px;
+  padding: 12px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+  user-select: text;
+}
+
+.ai-plan-continue-btn {
+  border-style: solid;
+  background-color: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
 .import-plan-intro {
   color: var(--text-secondary);
   font-size: 14px;

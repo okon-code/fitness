@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.28';
+const APP_VERSION = '1.0.29';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.29',
+    features: ['Přidána krátká instrukce pro AI, která převede nadiktovaný plán do formátu Markdown importu.']
+  },
   {
     version: '1.0.28',
     features: ['Plán lze vytvořit ručně nebo importovat z Markdownu s kontrolou cviků a parametrů před uložením.']
@@ -1508,6 +1512,50 @@ function openImportPlanModal() {
   document.getElementById('modal-import-plan').classList.add('open');
 }
 
+function getAIPlanPrompt() {
+  return `Z následujícího diktátu vytvoř jeden importní Markdown plán pro aplikaci Silový Trénink. Nic neodhaduj: pokud chybí název dne, cvik, počet sérií nebo cílový údaj (opakování, čas či váha), nejdřív polož jen nutné otázky. Potom vrať pouze Markdown bez komentáře, přesně podle tohoto formátu:
+# Název dne
+Zaměření: ...
+Plánované dny: ...
+
+## Český název cviku (English name)
+Série: N
+Opakování: N
+Váhy: N; N; N kg
+Přírůstek: N kg
+
+U časového cviku použij místo Opakování řádek „Čas: N s“ a případný přírůstek v sekundách. U cviku bez sledované váhy řádek Váhy vynech; přírůstek opakování uveď jako „Přírůstek: N opakování“. Přírůstek zapiš jen tehdy, když zazněl. Váhu uveď jednou pro všechny série, nebo jednou pro každou sérii oddělenou středníkem. Názvy cviků piš česky a anglický název přidej do závorky.`;
+}
+
+function openAIPlanPromptModal() {
+  closeCreatePlanModal();
+  document.getElementById('ai-plan-prompt-text').value = getAIPlanPrompt();
+  document.getElementById('modal-ai-plan-prompt').classList.add('open');
+}
+
+function closeAIPlanPromptModal() {
+  document.getElementById('modal-ai-plan-prompt')?.classList.remove('open');
+  document.getElementById('modal-create-plan')?.classList.add('open');
+}
+
+async function copyAIPlanPrompt() {
+  const prompt = getAIPlanPrompt();
+  const field = document.getElementById('ai-plan-prompt-text');
+  try {
+    await navigator.clipboard.writeText(prompt);
+    showToast('Prompt zkopírován. Vlož ho do AI.');
+  } catch (error) {
+    field.focus();
+    field.select();
+    showToast('Text je označený. Podrž ho a zvol Kopírovat.');
+  }
+}
+
+function continueToAIPlanImport() {
+  document.getElementById('modal-ai-plan-prompt')?.classList.remove('open');
+  openImportPlanModal();
+}
+
 function closeImportPlanModal() {
   document.getElementById('modal-import-plan')?.classList.remove('open');
   AppState.pendingPlanImport = null;
@@ -2245,6 +2293,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-close-create-plan').addEventListener('click', closeCreatePlanModal);
   document.getElementById('btn-create-plan-manual').addEventListener('click', startManualPlanCreation);
   document.getElementById('btn-create-plan-import').addEventListener('click', openImportPlanModal);
+  document.getElementById('btn-create-plan-ai').addEventListener('click', openAIPlanPromptModal);
+  document.getElementById('btn-close-ai-plan-prompt').addEventListener('click', closeAIPlanPromptModal);
+  document.getElementById('btn-copy-ai-plan-prompt').addEventListener('click', copyAIPlanPrompt);
+  document.getElementById('btn-ai-plan-open-import').addEventListener('click', continueToAIPlanImport);
   document.getElementById('btn-close-import-plan').addEventListener('click', closeImportPlanModal);
   document.getElementById('import-plan-file').addEventListener('change', loadPlanMarkdownFile);
   document.getElementById('btn-fill-plan-template').addEventListener('click', fillPlanMarkdownTemplate);

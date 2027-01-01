@@ -57,7 +57,7 @@
           <button id="btn-show-workout-history" class="history-open-btn" type="button">📅 Historie tréninků</button>
           <button id="btn-show-changelog" class="history-open-btn" type="button">🆕 Novinky</button>
         </div>
-        <span id="app-version" class="app-version">Verze 1.0.28</span>
+        <span id="app-version" class="app-version">Verze 1.0.29</span>
       </div>
     </section>
 
@@ -97,6 +97,31 @@
           </span>
           <span class="plan-method-arrow" aria-hidden="true">›</span>
         </button>
+        <button id="btn-create-plan-ai" class="plan-method-card" type="button">
+          <span class="plan-method-icon" aria-hidden="true">🎙️</span>
+          <span class="plan-method-copy">
+            <strong>Vytvořit plán hlasem přes AI</strong>
+            <small>Zkopíruj prompt, nadiktuj plán AI a vlož výsledek.</small>
+          </span>
+          <span class="plan-method-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt pro vytvoření Markdown plánu pomocí externí AI -->
+  <div id="modal-ai-plan-prompt" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button id="btn-close-ai-plan-prompt" class="nav-btn" type="button">Zpět</button>
+        <span class="modal-title">Plán hlasem přes AI</span>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="modal-content ai-plan-prompt-content">
+        <p class="import-plan-intro">Zkopíruj prompt do své AI, nadiktuj jí plán a její Markdown výsledek vlož do importu.</p>
+        <textarea id="ai-plan-prompt-text" class="notes-input ai-plan-prompt-text" readonly aria-label="Prompt pro vytvoření plánu"></textarea>
+        <button id="btn-copy-ai-plan-prompt" class="btn-add-exercise-card" type="button">Zkopírovat prompt</button>
+        <button id="btn-ai-plan-open-import" class="btn-add-exercise-card ai-plan-continue-btn" type="button">Pokračovat k importu</button>
       </div>
     </div>
   </div>
