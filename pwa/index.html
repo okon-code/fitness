@@ -26,8 +26,8 @@
         <span>Záloha</span>
       </button>
       <h1 class="nav-title">Silový Trénink</h1>
-      <button id="btn-open-add-day" class="nav-btn bold" aria-label="Přidat tréninkový den">
-        <span>+ Přidat den</span>
+      <button id="btn-open-add-day" class="nav-btn bold create-plan-nav-btn" aria-label="Vytvořit plán">
+        <span>+ Vytvořit plán</span>
       </button>
     </header>
 
@@ -57,7 +57,7 @@
           <button id="btn-show-workout-history" class="history-open-btn" type="button">📅 Historie tréninků</button>
           <button id="btn-show-changelog" class="history-open-btn" type="button">🆕 Novinky</button>
         </div>
-        <span id="app-version" class="app-version">Verze 1.0.27</span>
+        <span id="app-version" class="app-version">Verze 1.0.28</span>
       </div>
     </section>
 
@@ -70,6 +70,69 @@
     <nav id="main-tabbar" class="tabbar">
       <!-- Dynamicky vkládáno javascriptem -->
     </nav>
+  </div>
+
+  <!-- Volba způsobu vytvoření plánu -->
+  <div id="modal-create-plan" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button id="btn-close-create-plan" class="nav-btn" type="button">Zrušit</button>
+        <span class="modal-title">Vytvořit plán</span>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="modal-content plan-method-list">
+        <button id="btn-create-plan-manual" class="plan-method-card" type="button">
+          <span class="plan-method-icon" aria-hidden="true">✍️</span>
+          <span class="plan-method-copy">
+            <strong>Vytvořit ručně</strong>
+            <small>Zvol název dne a přidej cviky z databáze.</small>
+          </span>
+          <span class="plan-method-arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="btn-create-plan-import" class="plan-method-card" type="button">
+          <span class="plan-method-icon" aria-hidden="true">📄</span>
+          <span class="plan-method-copy">
+            <strong>Importovat Markdown</strong>
+            <small>Nahraj soubor nebo vlož připravený text.</small>
+          </span>
+          <span class="plan-method-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import plánu z Markdownu -->
+  <div id="modal-import-plan" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button id="btn-close-import-plan" class="nav-btn" type="button">Zrušit</button>
+        <span class="modal-title">Importovat plán</span>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="modal-content import-plan-content">
+        <p class="import-plan-intro">Vlož text nebo nahraj soubor .md. Použij české názvy cviků a šablonu níže. Plán se uloží jako nový tréninkový den.</p>
+        <label class="import-file-button" for="import-plan-file">Vybrat soubor .md</label>
+        <input id="import-plan-file" class="visually-hidden-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+        <button id="btn-fill-plan-template" class="import-template-btn" type="button">Vložit ukázkovou šablonu</button>
+        <textarea id="import-plan-markdown" class="notes-input import-plan-textarea" placeholder="# Trénink D
+Zaměření: Nohy a střed těla
+Plánované dny: Sobota
+
+## Dřep s velkou činkou (Barbell Squat)
+Série: 3
+Opakování: 12
+Váhy: 60; 65; 70 kg
+Přírůstek: 2,5 kg
+
+## Plank
+Série: 3
+Čas: 30 s
+Přírůstek: 5 s"></textarea>
+        <button id="btn-preview-import-plan" class="btn-add-exercise-card" type="button">Zkontrolovat plán</button>
+        <div id="import-plan-preview" class="import-plan-preview" aria-live="polite"></div>
+        <button id="btn-confirm-import-plan" class="btn-add-exercise-card import-confirm-btn" type="button" disabled>Vytvořit nový tréninkový den</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Sheet: Přidání cviku -->

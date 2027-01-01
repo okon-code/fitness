@@ -111,6 +111,17 @@ body {
   font-weight: 600;
 }
 
+.create-plan-nav-btn {
+  white-space: nowrap;
+  font-size: 13px;
+  padding-left: 4px;
+  padding-right: 0;
+}
+
+.create-plan-nav-btn span {
+  font-size: 12px;
+}
+
 .nav-btn:active {
   opacity: 0.6;
 }
@@ -719,6 +730,186 @@ input[type=number] {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.plan-method-list {
+  padding-bottom: max(20px, var(--safe-bottom));
+}
+
+.plan-method-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--separator);
+  border-radius: var(--card-radius);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.plan-method-card:active {
+  border-color: var(--primary);
+}
+
+.plan-method-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  background: rgba(var(--primary-rgb), 0.13);
+  font-size: 20px;
+}
+
+.plan-method-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-method-copy strong {
+  font-size: 16px;
+}
+
+.plan-method-copy small {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.plan-method-arrow {
+  color: var(--text-secondary);
+  font-size: 25px;
+}
+
+.import-plan-content {
+  padding-bottom: max(20px, var(--safe-bottom));
+}
+
+.import-plan-intro {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.import-file-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.visually-hidden-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.import-template-btn {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-plan-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+  user-select: text;
+}
+
+.import-plan-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.import-preview-summary,
+.import-preview-exercise {
+  padding: 12px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+}
+
+.import-preview-summary strong,
+.import-preview-exercise strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.import-preview-summary p,
+.import-preview-exercise p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.import-preview-issue {
+  margin-top: 6px;
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+
+.import-preview-select {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--separator);
+  border-radius: 9px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.import-preview-label {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.import-preview-problem {
+  border-color: rgba(255, 69, 58, 0.4);
+}
+
+.import-preview-success {
+  border-color: rgba(48, 209, 88, 0.4);
+}
+
+.import-confirm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .history-open-btn {

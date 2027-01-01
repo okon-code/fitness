@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.27';
+const APP_VERSION = '1.0.28';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.28',
+    features: ['Plán lze vytvořit ručně nebo importovat z Markdownu s kontrolou cviků a parametrů před uložením.']
+  },
   {
     version: '1.0.27',
     features: ['Odstraněn souhrnný rámeček plánovaných sérií; nastavení cviku a zápis sérií zůstávají beze změny.']
@@ -240,7 +244,10 @@ const AppState = {
   selectedCategory: 'Všechny',
   expandedItemIds: new Set(),
   expandedSettingsItemIds: new Set(),
-  settingsFirstItemIds: new Set()
+  settingsFirstItemIds: new Set(),
+  manualPlanFlow: false,
+  planImportMappings: {},
+  pendingPlanImport: null
 };
 
 function isTimedExercise(item) {
@@ -1473,6 +1480,341 @@ function deleteExercise(itemId) {
 }
 
 // ==========================================
+// VYTVOŘENÍ PLÁNU A IMPORT MARKDOWNU
+// ==========================================
+
+function openCreatePlanModal() {
+  document.getElementById('modal-create-plan')?.classList.add('open');
+}
+
+function closeCreatePlanModal() {
+  document.getElementById('modal-create-plan')?.classList.remove('open');
+}
+
+function startManualPlanCreation() {
+  closeCreatePlanModal();
+  AppState.manualPlanFlow = true;
+  openAddDayModal();
+}
+
+function openImportPlanModal() {
+  closeCreatePlanModal();
+  AppState.planImportMappings = {};
+  AppState.pendingPlanImport = null;
+  document.getElementById('import-plan-file').value = '';
+  document.getElementById('import-plan-markdown').value = '';
+  document.getElementById('import-plan-preview').innerHTML = '';
+  document.getElementById('btn-confirm-import-plan').disabled = true;
+  document.getElementById('modal-import-plan').classList.add('open');
+}
+
+function closeImportPlanModal() {
+  document.getElementById('modal-import-plan')?.classList.remove('open');
+  AppState.pendingPlanImport = null;
+}
+
+function getPlanMarkdownTemplate() {
+  return `# Trénink D
+Zaměření: Nohy a střed těla
+Plánované dny: Sobota
+
+## Dřep s velkou činkou (Barbell Squat)
+Série: 3
+Opakování: 12
+Váhy: 60; 65; 70 kg
+Přírůstek: 2,5 kg
+
+## Plank
+Série: 3
+Čas: 30 s
+Přírůstek: 5 s`;
+}
+
+function fillPlanMarkdownTemplate() {
+  const field = document.getElementById('import-plan-markdown');
+  field.value = getPlanMarkdownTemplate();
+  invalidatePlanImportPreview();
+}
+
+function invalidatePlanImportPreview() {
+  AppState.pendingPlanImport = null;
+  document.getElementById('btn-confirm-import-plan').disabled = true;
+  const preview = document.getElementById('import-plan-preview');
+  if (preview) preview.innerHTML = '<div class="import-preview-summary"><p>Text se změnil. Zkontroluj ho znovu před vytvořením plánu.</p></div>';
+}
+
+async function loadPlanMarkdownFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    document.getElementById('import-plan-markdown').value = await file.text();
+    document.getElementById('import-plan-preview').innerHTML = '';
+    document.getElementById('btn-confirm-import-plan').disabled = true;
+    AppState.pendingPlanImport = null;
+  } catch (error) {
+    console.error('Soubor Markdown se nepodařilo načíst:', error);
+    showToast('Soubor se nepodařilo načíst. Zkus vložit jeho text.');
+  }
+}
+
+function normalizePlanText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function findExerciseInDatabase(name, mappedId = '') {
+  if (mappedId) return AppState.databaseExercises.find(ex => ex.id === mappedId) || null;
+  const wanted = normalizePlanText(name);
+  if (!wanted) return null;
+
+  const matches = AppState.databaseExercises.filter(ex => {
+    const aliases = [ex.name, String(ex.name || '').split('(')[0]];
+    const parentheses = String(ex.name || '').matchAll(/\(([^)]+)\)/g);
+    for (const match of parentheses) aliases.push(...match[1].split(/[\/|,]/));
+    return aliases.some(alias => normalizePlanText(alias) === wanted);
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function parsePlanNumber(value) {
+  const match = String(value || '').match(/-?\d+(?:[.,]\d+)?/);
+  if (!match) return NaN;
+  return Number(match[0].replace(',', '.'));
+}
+
+function parsePlanNumberList(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return [];
+  let parts = raw.split(/[;|]/).map(part => part.trim()).filter(Boolean);
+  if (parts.length === 1 && /,\s+/.test(raw)) parts = raw.split(/,\s+/).map(part => part.trim()).filter(Boolean);
+  return parts.map(parsePlanNumber);
+}
+
+function parsePlanMarkdown(markdown) {
+  const result = { title: '', focus: '', schedule: '', exercises: [], errors: [] };
+  let currentExercise = null;
+
+  const finishExercise = () => {
+    if (currentExercise) result.exercises.push(currentExercise);
+    currentExercise = null;
+  };
+
+  String(markdown || '').split(/\r?\n/).forEach(line => {
+    const heading = line.match(/^\s*(#{1,2})\s+(.+?)\s*#*\s*$/);
+    if (heading) {
+      if (heading[1].length === 1) {
+        finishExercise();
+        result.title = heading[2].trim();
+      } else {
+        finishExercise();
+        currentExercise = { name: heading[2].trim(), fields: {}, issues: [], exercise: null };
+      }
+      return;
+    }
+
+    const field = line.match(/^\s*([^:]+):\s*(.*?)\s*$/);
+    if (!field) return;
+    const key = normalizePlanText(field[1]);
+    const value = field[2].trim();
+
+    if (currentExercise) {
+      const fieldNames = {
+        sets: ['serie', 'serii', 'pocet serii', 'sets'],
+        reps: ['opakovani', 'pocet opakovani', 'cil opakovani', 'cilove opakovani', 'opakovani pro kazdou serii', 'reps'],
+        weights: ['vaha', 'vahy', 'planovana vaha', 'planovane vahy', 'weights'],
+        duration: ['cas', 'cilovy cas', 'planovany cas', 'cas vydrze', 'duration', 'time'],
+        increment: ['prirustek', 'prirustek na priste', 'increment']
+      };
+      for (const [fieldKey, aliases] of Object.entries(fieldNames)) {
+        if (aliases.includes(key)) currentExercise.fields[fieldKey] = value;
+      }
+      return;
+    }
+
+    if (['zamereni', 'focus'].includes(key)) result.focus = value;
+    if (['planovane dny', 'dny', 'schedule'].includes(key)) result.schedule = value;
+  });
+  finishExercise();
+
+  if (!result.title) result.errors.push('Doplň název dne do nadpisu # Trénink D.');
+  if (!result.exercises.length) result.errors.push('Plán neobsahuje žádný cvik. Každý cvik uveď nadpisem ## Název cviku.');
+  if (!AppState.databaseExercises.length) result.errors.push('Databáze cviků se ještě nenačetla. Zavři okno a zkus import znovu.');
+
+  const usedExerciseIds = new Set();
+  result.exercises.forEach((item, index) => {
+    item.exercise = findExerciseInDatabase(item.name, AppState.planImportMappings[index] || '');
+    if (!item.exercise) {
+      item.issues.push('Vyber odpovídající cvik z databáze.');
+      return;
+    }
+
+    if (usedExerciseIds.has(item.exercise.id)) item.issues.push('Tento cvik je v plánu uveden vícekrát.');
+    usedExerciseIds.add(item.exercise.id);
+
+    const sets = Number.parseInt(item.fields.sets, 10);
+    if (!Number.isInteger(sets) || sets < 1 || sets > 20) item.issues.push('Doplň počet sérií (1 až 20).');
+    item.sets = sets;
+
+    const isTimed = item.exercise.tracking_type === 'time' || ['plank_isometric', 'side_plank'].includes(item.exercise.id);
+    item.isTimed = isTimed;
+    item.trackWeight = item.exercise.track_weight !== false && !isTimed;
+
+    if (isTimed) {
+      item.duration = parsePlanNumber(item.fields.duration);
+      if (!Number.isFinite(item.duration) || item.duration < 1 || item.duration > 3600) item.issues.push('Doplň cílový čas v sekundách.');
+    } else {
+      item.reps = Number.parseInt(item.fields.reps, 10);
+      if (!Number.isInteger(item.reps) || item.reps < 1 || item.reps > 100) item.issues.push('Doplň počet opakování (1 až 100).');
+    }
+
+    if (item.trackWeight) {
+      item.weights = parsePlanNumberList(item.fields.weights);
+      if (!item.weights.length || item.weights.some(weight => !Number.isFinite(weight) || weight < 0 || weight > 500)) {
+        item.issues.push('Doplň plánovanou váhu pro série (0 až 500 kg).');
+      } else if (Number.isInteger(sets) && item.weights.length !== 1 && item.weights.length !== sets) {
+        item.issues.push('Uveď jednu váhu pro všechny série, nebo přesně jednu váhu pro každou sérii oddělenou středníkem.');
+      }
+    } else {
+      item.weights = [];
+    }
+
+    item.increment = parsePlanNumber(item.fields.increment);
+    const maxIncrement = item.isTimed ? 120 : (item.trackWeight ? 20 : 20);
+    if (item.fields.increment && (!Number.isFinite(item.increment) || item.increment <= 0 || item.increment > maxIncrement)) {
+      item.issues.push(`Přírůstek musí být kladný a nejvýše ${maxIncrement} ${item.isTimed ? 's' : (item.trackWeight ? 'kg' : 'opakování')}.`);
+    }
+  });
+
+  return result;
+}
+
+function setPlanImportExerciseMapping(index, exerciseId) {
+  if (exerciseId) AppState.planImportMappings[index] = exerciseId;
+  else delete AppState.planImportMappings[index];
+  previewImportedPlan();
+}
+
+function previewImportedPlan() {
+  const markdown = document.getElementById('import-plan-markdown').value;
+  const preview = document.getElementById('import-plan-preview');
+  const confirmButton = document.getElementById('btn-confirm-import-plan');
+  const parsed = parsePlanMarkdown(markdown);
+  AppState.pendingPlanImport = parsed;
+
+  if (!markdown.trim()) {
+    preview.innerHTML = '<div class="import-preview-summary"><p>Vlož text Markdownu nebo vyber soubor .md.</p></div>';
+    confirmButton.disabled = true;
+    return;
+  }
+
+  const hasIssues = parsed.errors.length > 0 || parsed.exercises.some(item => item.issues.length > 0);
+  const dayDetails = [parsed.focus, parsed.schedule].filter(Boolean).join(' · ') || 'Zaměření a dny můžeš upravit po importu.';
+  let html = `<div class="import-preview-summary"><strong>${escapeHtml(parsed.title || 'Nový tréninkový den')}</strong><p>${escapeHtml(dayDetails)}</p></div>`;
+
+  parsed.exercises.forEach((item, index) => {
+    const issueText = item.issues.length ? item.issues.join(' ') : '';
+    let details = 'Parametry série budou zkontrolovány.';
+    if (item.exercise && item.isTimed && Number.isFinite(item.duration)) details = `${item.sets || '?'} série · ${item.duration} s${item.exercise.duration_per_side ? ' na každou stranu' : ''}`;
+    else if (item.exercise && !item.isTimed && Number.isInteger(item.reps)) {
+      const weightText = item.trackWeight && item.weights?.length ? ` · ${item.weights.join('; ')} kg` : '';
+      details = `${item.sets || '?'} série × ${item.reps} op.${weightText}`;
+    }
+
+    html += `<div class="import-preview-exercise">
+      <strong>${escapeHtml(item.exercise?.name || item.name)}</strong>
+      <p>${escapeHtml(details)}</p>
+      ${!item.exercise ? `<label class="import-preview-label">Přiřadit cvik
+        <select class="import-preview-select" onchange="setPlanImportExerciseMapping(${index}, this.value)">
+          <option value="">Vyber cvik z databáze</option>
+          ${AppState.databaseExercises.map(ex => `<option value="${escapeHtml(ex.id)}" ${AppState.planImportMappings[index] === ex.id ? 'selected' : ''}>${escapeHtml(ex.name)}</option>`).join('')}
+        </select>
+      </label>` : ''}
+      ${issueText ? `<p class="import-preview-issue">${escapeHtml(issueText)}</p>` : ''}
+    </div>`;
+  });
+
+  if (parsed.errors.length) {
+    html += `<div class="import-preview-summary import-preview-problem"><strong>Je potřeba doplnit údaje</strong>${parsed.errors.map(error => `<p class="import-preview-issue">${escapeHtml(error)}</p>`).join('')}</div>`;
+  } else if (!hasIssues) {
+    html += '<div class="import-preview-summary import-preview-success"><strong>Plán je připravený k uložení.</strong><p>Vytvoří se nový den; stávající tréninky zůstanou beze změny.</p></div>';
+  }
+
+  preview.innerHTML = html;
+  confirmButton.disabled = hasIssues;
+}
+
+function buildImportedExercise(item, index) {
+  const exercise = item.exercise;
+  const sets = item.sets;
+  const weights = item.trackWeight
+    ? (item.weights.length === 1 ? Array(sets).fill(item.weights[0]) : item.weights)
+    : [];
+  const initialWeight = item.trackWeight ? weights[0] : 0;
+  const defaultIncrement = item.isTimed ? 5 : (item.trackWeight ? 2.5 : 1);
+  const progressionIncrement = Number.isFinite(item.increment) ? item.increment : defaultIncrement;
+  const targetReps = item.isTimed ? (Number(exercise.default_reps) || 10) : item.reps;
+  const targetDuration = item.isTimed ? item.duration : undefined;
+
+  return {
+    id: `ex_import_${Date.now()}_${index}`,
+    exerciseId: exercise.id,
+    name: exercise.name,
+    category: exercise.category,
+    weightKg: initialWeight,
+    targetSets: sets,
+    targetReps,
+    trackingType: item.isTimed ? 'time' : 'reps',
+    trackWeight: item.trackWeight,
+    ...(item.isTimed ? { targetDurationSeconds: targetDuration, durationPerSide: Boolean(exercise.duration_per_side) } : {}),
+    ...(item.isTimed ? { progressionIncrementSeconds: progressionIncrement } : item.trackWeight
+      ? { progressionIncrementKg: progressionIncrement }
+      : { progressionIncrementReps: progressionIncrement }),
+    repTargetModeVersion: 1,
+    durationTargetModeVersion: 1,
+    setLoggingVersion: 2,
+    setsData: Array.from({ length: sets }, (_, setIndex) => ({
+      setNumber: setIndex + 1,
+      weightKg: item.trackWeight ? weights[setIndex] : 0,
+      completedWeightKg: item.trackWeight ? weights[setIndex] : 0,
+      reps: targetReps,
+      completedReps: targetReps,
+      ...(item.isTimed ? { durationSeconds: targetDuration, completedDurationSeconds: targetDuration } : {}),
+      completed: false
+    })),
+    notes: ''
+  };
+}
+
+function confirmImportedPlan() {
+  const plan = AppState.pendingPlanImport;
+  if (!plan || plan.errors.length || plan.exercises.some(item => item.issues.length)) return;
+
+  const newId = `day_${Date.now()}`;
+  const newDay = {
+    id: newId,
+    title: plan.title,
+    focus: plan.focus || 'Vlastní zaměření',
+    scheduleDescription: plan.schedule || 'Dle potřeby',
+    scheduledWeekdays: []
+  };
+
+  AppState.days.push(newDay);
+  AppState.workouts[newId] = plan.exercises.map(buildImportedExercise);
+  AppState.currentTab = newId;
+  saveWorkoutsToStorage();
+  closeImportPlanModal();
+  renderTabBar();
+  renderExerciseList();
+  updateScheduleBanner();
+  showToast(`Plán „${newDay.title}“ byl vytvořen.`);
+}
+
+// ==========================================
 // SPRÁVA TRÉNINKOVÝCH DNŮ (A, B, C, D...)
 // ==========================================
 
@@ -1496,6 +1838,7 @@ function openAddDayModal() {
 function closeAddDayModal() {
   const modal = document.getElementById('modal-add-day');
   if (modal) modal.classList.remove('open');
+  AppState.manualPlanFlow = false;
 }
 
 function saveNewWorkoutDay() {
@@ -1511,6 +1854,7 @@ function saveNewWorkoutDay() {
 
   const focus = (focusInput?.value || "").trim();
   const schedule = (scheduleInput?.value || "").trim();
+  const shouldStartAddingExercises = AppState.manualPlanFlow;
   const newId = 'day_' + Date.now();
 
   const newDay = {
@@ -1532,6 +1876,9 @@ function saveNewWorkoutDay() {
   updateScheduleBanner();
 
   showToast(`Tréninkový den "${title}" byl vytvořen!`);
+  if (shouldStartAddingExercises) {
+    setTimeout(openAddExerciseModal, 120);
+  }
 }
 
 function openEditDayModal() {
@@ -1893,8 +2240,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-show-changelog').addEventListener('click', openAppChangelog);
   document.getElementById('btn-close-changelog').addEventListener('click', closeAppChangelog);
 
-  // Tlačítko "+ Přidat den" v horní liště
-  document.getElementById('btn-open-add-day').addEventListener('click', openAddDayModal);
+  // Vytvoření plánu ručně nebo importem Markdownu
+  document.getElementById('btn-open-add-day').addEventListener('click', openCreatePlanModal);
+  document.getElementById('btn-close-create-plan').addEventListener('click', closeCreatePlanModal);
+  document.getElementById('btn-create-plan-manual').addEventListener('click', startManualPlanCreation);
+  document.getElementById('btn-create-plan-import').addEventListener('click', openImportPlanModal);
+  document.getElementById('btn-close-import-plan').addEventListener('click', closeImportPlanModal);
+  document.getElementById('import-plan-file').addEventListener('change', loadPlanMarkdownFile);
+  document.getElementById('btn-fill-plan-template').addEventListener('click', fillPlanMarkdownTemplate);
+  document.getElementById('import-plan-markdown').addEventListener('input', invalidatePlanImportPreview);
+  document.getElementById('btn-preview-import-plan').addEventListener('click', previewImportedPlan);
+  document.getElementById('btn-confirm-import-plan').addEventListener('click', confirmImportedPlan);
 
   // Modál pro přidání dne
   document.getElementById('btn-modal-day-close').addEventListener('click', closeAddDayModal);
