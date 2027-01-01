@@ -190,7 +190,12 @@
       "Zavěste se na hrazdu nadhmatem nebo podhmatem na šířku o něco větší než ramena.",
       "Aktivujte lopatky a tahem loktů k tělu vytáhněte bradu nad úroveň hrazdy.",
       "Plynulým pohybem klesejte dolů do plného vyvěšení."
-    ]
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 8,
+    "default_weight_kg": 0,
+    "track_weight": false
   },
   {
     "id": "dips_chest_triceps",

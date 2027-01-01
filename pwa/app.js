@@ -13,8 +13,13 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.34';
+const APP_VERSION = '1.0.35';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.35',
+    date: '2026-11-30',
+    features: ['Shyby na hrazdě lze při importu najít podle českého názvu a jako cvik pouze na opakování nevyžadují zadání váhy.']
+  },
   {
     version: '1.0.34',
     date: '2026-11-30',
