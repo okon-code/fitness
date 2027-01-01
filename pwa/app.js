@@ -13,8 +13,13 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.35';
+const APP_VERSION = '1.0.36';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.36',
+    date: '2026-11-30',
+    features: ['Databáze cviků rozšířena o 14 cviků z plánů A, B a C.']
+  },
   {
     version: '1.0.35',
     date: '2026-11-30',

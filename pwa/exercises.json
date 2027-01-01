@@ -898,5 +898,257 @@
     "default_reps": 15,
     "default_weight_kg": 0,
     "track_weight": false
+  },
+  {
+    "id": "box_squat",
+    "name": "Dřep na box (Box Squat)",
+    "category": "Nohy",
+    "primary_muscles": ["Hýždě", "Kvadricepsy"],
+    "secondary_muscles": ["Hamstringy", "Střed těla"],
+    "equipment": "Velká činka nebo kettlebell, box/lavice",
+    "instructions": [
+      "Postavte se před box na šířku ramen a zpevněte střed těla.",
+      "Kontrolovaně klesejte dozadu, dokud se lehce nedotknete boxu.",
+      "Bez zhoupnutí zatlačte chodidly do země a vraťte se do stoje."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 10,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "reverse_lunge",
+    "name": "Výpad vzad (Reverse Lunge)",
+    "category": "Nohy",
+    "primary_muscles": ["Kvadricepsy", "Hýždě"],
+    "secondary_muscles": ["Hamstringy", "Střed těla"],
+    "equipment": "Vlastní váha nebo jednoručky",
+    "instructions": [
+      "Postavte se vzpřímeně a zpevněte trup.",
+      "Udělejte krok jednou nohou dozadu a spusťte koleno směrem k podlaze.",
+      "Zatlačte přední nohou do země a vraťte se do stoje; opakujte i druhou nohou."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 10,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "step_up",
+    "name": "Výstup na lavičku (Step-Up)",
+    "category": "Nohy",
+    "primary_muscles": ["Kvadricepsy", "Hýždě"],
+    "secondary_muscles": ["Hamstringy", "Lýtka", "Střed těla"],
+    "equipment": "Pevná lavička nebo bedna, volitelně jednoručky",
+    "instructions": [
+      "Položte celé chodidlo na pevnou vyvýšenou plochu.",
+      "Zatlačte přes horní nohu a vystupte nahoru bez odrazu spodní nohou.",
+      "Kontrolovaně sestupte zpět a opakujte; poté vyměňte stranu."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 10,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "wall_sit",
+    "name": "Sed u zdi (Wall Sit)",
+    "category": "Nohy",
+    "primary_muscles": ["Kvadricepsy"],
+    "secondary_muscles": ["Hýždě", "Hamstringy"],
+    "equipment": "Zeď",
+    "instructions": [
+      "Opřete záda o zeď a chodidla posuňte před sebe.",
+      "Sjeďte do polohy s koleny přibližně v pravém úhlu.",
+      "Držte záda u zdi, dýchejte plynule a udržujte kolena nad chodidly."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 30,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "chest_supported_row",
+    "name": "Přítahy s oporou hrudníku (Chest-Supported Row)",
+    "category": "Záda",
+    "primary_muscles": ["Široký sval zádový", "Mezilopatkové svaly"],
+    "secondary_muscles": ["Bicepsy", "Zadní ramena"],
+    "equipment": "Šikmá lavice a jednoručky nebo stroj",
+    "instructions": [
+      "Opřete hrudník o šikmou lavici a nechte paže volně viset.",
+      "Přitahujte lokty podél těla a stáhněte lopatky k sobě.",
+      "Kontrolovaně spusťte zátěž do výchozí polohy."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 12,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "standing_dumbbell_shoulder_press",
+    "name": "Tlaky s jednoručkami vestoje (Standing Dumbbell Shoulder Press)",
+    "category": "Ramena",
+    "primary_muscles": ["Přední ramena", "Střední část ramen"],
+    "secondary_muscles": ["Tricepsy", "Střed těla"],
+    "equipment": "Jednoručky",
+    "instructions": [
+      "Postavte se pevně, držte jednoručky u ramen a zpevněte břicho.",
+      "Vytlačte činky nad hlavu bez prohýbání v bedrech.",
+      "Kontrolovaně je spusťte zpět k ramenům."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 10,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "dead_hang",
+    "name": "Vis na hrazdě (Dead Hang)",
+    "category": "Úchop & Záda",
+    "primary_muscles": ["Předloktí", "Úchop"],
+    "secondary_muscles": ["Široký sval zádový", "Ramena"],
+    "equipment": "Hrazda",
+    "instructions": [
+      "Uchopte hrazdu a bezpečně se zavěste s pažemi nataženými.",
+      "Držte ramena aktivní nebo uvolněná podle zvolené varianty.",
+      "Dýchejte plynule a seskočte nebo sestupte bezpečně, než úchop povolí."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 20,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "kettlebell_swing",
+    "name": "Švih s kettlebellem (Kettlebell Swing)",
+    "category": "Nohy & Střed těla",
+    "primary_muscles": ["Hýždě", "Hamstringy"],
+    "secondary_muscles": ["Střed těla", "Záda", "Ramena"],
+    "equipment": "Kettlebell",
+    "instructions": [
+      "Postavte kettlebell před sebe, pokrčte kolena a zatlačte boky dozadu.",
+      "Veďte kettlebell švihem mezi stehny a prudce propněte kyčle.",
+      "Nezvedejte činku pažemi; nechte ji vystoupat přibližně do výšky hrudníku a opakujte."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 12,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "pallof_press",
+    "name": "Pallofův tlak (Pallof Press)",
+    "category": "Střed těla",
+    "primary_muscles": ["Hluboké stabilizátory", "Šikmé břišní svaly"],
+    "secondary_muscles": ["Přímý sval břišní", "Hýždě"],
+    "equipment": "Kladka nebo odporová guma",
+    "instructions": [
+      "Postavte se bokem ke kladce nebo gumě a držte madlo před hrudníkem.",
+      "Zpevněte trup a vytlačte ruce před sebe bez otáčení těla.",
+      "V natažené poloze chvíli vydržte, potom vraťte ruce k hrudníku; poté vyměňte stranu."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 10,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "medicine_ball_throw",
+    "name": "Hod medicinbalem (Medicine Ball Throw)",
+    "category": "Výbušnost",
+    "primary_muscles": ["Střed těla", "Ramena", "Hrudník"],
+    "secondary_muscles": ["Tricepsy", "Hýždě", "Nohy"],
+    "equipment": "Medicinbal",
+    "instructions": [
+      "Zaujměte stabilní postoj a držte medicinbal oběma rukama.",
+      "Zpevněte trup a hoďte míč razantně proti bezpečné stěně nebo do volného prostoru.",
+      "Míč bezpečně seberte a před dalším hodem znovu zaujměte pevný postoj."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 10,
+    "default_weight_kg": 0,
+    "track_weight": true
+  },
+  {
+    "id": "ab_wheel_rollout",
+    "name": "Výjezd s kolečkem na břicho (Ab Wheel Rollout)",
+    "category": "Střed těla",
+    "primary_muscles": ["Přímý sval břišní", "Hluboké stabilizátory"],
+    "secondary_muscles": ["Široký sval zádový", "Ramena"],
+    "equipment": "Kolečko na břicho, podložka",
+    "instructions": [
+      "Klekněte si, uchopte kolečko a zpevněte břicho i hýždě.",
+      "Pomalu posouvejte kolečko vpřed jen tak daleko, abyste udrželi kontrolu nad bedry.",
+      "Zatáhněte kolečko zpět pod ramena bez prohnutí v bedrech."
+    ],
+    "tracking_type": "reps",
+    "default_sets": 3,
+    "default_reps": 8,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "rkc_plank",
+    "name": "RKC prkno (RKC Plank)",
+    "category": "Střed těla",
+    "primary_muscles": ["Hluboké stabilizátory", "Přímý sval břišní"],
+    "secondary_muscles": ["Hýždě", "Ramena"],
+    "equipment": "Podložka",
+    "instructions": [
+      "Zaujměte polohu prkna na předloktích a lokty umístěte pod ramena.",
+      "Zatněte hýždě, břicho a stehna a lehce přitahujte lokty k chodidlům bez pohybu.",
+      "Držte tělo v jedné linii a polohu ukončete, jakmile ztratíte pevné zpevnění."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 20,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "farmers_walk",
+    "name": "Farmářská chůze (Farmer's Walk)",
+    "category": "Úchop & Kondice",
+    "primary_muscles": ["Úchop", "Trapézy", "Střed těla"],
+    "secondary_muscles": ["Hýždě", "Nohy", "Záda"],
+    "equipment": "Dvě jednoručky nebo kettlebell",
+    "instructions": [
+      "Vezměte do každé ruky stejně těžkou činku a zaujměte vzpřímený postoj.",
+      "Zpevněte trup, stáhněte ramena dolů a jděte krátkými kontrolovanými kroky.",
+      "Položte činky bezpečně na zem po dosažení cíle nebo při ztrátě pevného úchopu."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 30,
+    "default_weight_kg": 0,
+    "track_weight": false
+  },
+  {
+    "id": "suitcase_carry",
+    "name": "Chůze s jednoruční zátěží (Suitcase Carry)",
+    "category": "Střed těla & Úchop",
+    "primary_muscles": ["Šikmé břišní svaly", "Hluboké stabilizátory", "Úchop"],
+    "secondary_muscles": ["Trapézy", "Hýždě", "Nohy"],
+    "equipment": "Jednoručka nebo kettlebell",
+    "instructions": [
+      "Držte zátěž v jedné ruce a postavte se vzpřímeně.",
+      "Zpevněte trup, držte ramena ve stejné výšce a jděte bez úklonu do strany.",
+      "Po dosažení cíle zátěž bezpečně položte a vystřídejte ruku."
+    ],
+    "tracking_type": "time",
+    "default_sets": 3,
+    "default_duration_seconds": 30,
+    "default_weight_kg": 0,
+    "track_weight": false
   }
 ]
