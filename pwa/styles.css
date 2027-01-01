@@ -993,6 +993,23 @@ input[type=number] {
   font-size: 13px;
 }
 
+.import-preview-change-exercise {
+  margin-top: 8px;
+}
+
+.import-preview-change-exercise summary {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.import-preview-change-note {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
 .import-preview-problem {
   border-color: rgba(255, 69, 58, 0.4);
 }

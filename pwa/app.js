@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.31';
+const APP_VERSION = '1.0.32';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.32',
+    features: ['AI prompt obsahuje přesné názvy cviků z databáze; v náhledu lze změnit přiřazený cvik a zachovat parametry.']
+  },
   {
     version: '1.0.31',
     features: ['Přidáno tlačítko pro zkopírování obsahu Markdownu z importního pole do schránky.']
@@ -1613,7 +1617,12 @@ function openImportPlanModal(rememberMethod = true) {
 }
 
 function getAIPlanPrompt() {
-  return `Z následujícího diktátu vytvoř jeden importní Markdown plán pro aplikaci Silový Trénink. Nic neodhaduj: pokud chybí název dne, cvik, počet sérií nebo cílový údaj (opakování, čas či váha), nejdřív polož jen nutné otázky. Potom vrať pouze Markdown bez komentáře, přesně podle tohoto formátu:
+  const exerciseNames = AppState.databaseExercises.map(exercise => `- ${exercise.name}`).join('\n');
+  const availableExercises = exerciseNames || '- Databáze cviků se právě načítá.';
+  return `Z následujícího diktátu vytvoř jeden importní Markdown plán pro aplikaci Silový Trénink. Nic neodhaduj: pokud chybí název dne, cvik, počet sérií nebo cílový údaj (opakování, čas či váha), nejdřív polož jen nutné otázky. Pro každý cvik vyber a použij přesný název z tohoto seznamu:
+${availableExercises}
+
+Potom vrať pouze Markdown bez komentáře, přesně podle tohoto formátu:
 # Název dne
 Zaměření: ...
 Plánované dny: ...
@@ -1746,18 +1755,52 @@ function normalizePlanText(value) {
     .trim();
 }
 
+function getExerciseNameAliases(exercise) {
+  const aliases = [exercise.name, String(exercise.name || '').split('(')[0]];
+  const parentheses = String(exercise.name || '').matchAll(/\(([^)]+)\)/g);
+  for (const match of parentheses) aliases.push(...match[1].split(/[\/|,]/));
+  return [...new Set(aliases.map(normalizePlanText).filter(Boolean))];
+}
+
+function scoreExerciseNameMatch(wanted, alias) {
+  if (wanted === alias) return 1;
+  const wantedWords = [...new Set(wanted.split(' ').filter(Boolean))];
+  const aliasWords = [...new Set(alias.split(' ').filter(Boolean))];
+  if (!wantedWords.length || !aliasWords.length) return 0;
+  const aliasWordSet = new Set(aliasWords);
+  const overlap = wantedWords.filter(word => aliasWordSet.has(word)).length;
+  const coverage = overlap / wantedWords.length;
+  const unionSize = new Set([...wantedWords, ...aliasWords]).size;
+  const jaccard = unionSize ? overlap / unionSize : 0;
+  return coverage * 0.7 + jaccard * 0.3;
+}
+
+function getExerciseMatchSuggestions(name) {
+  const wanted = normalizePlanText(name);
+  if (!wanted) return [];
+  return AppState.databaseExercises
+    .map(exercise => ({
+      exercise,
+      score: Math.max(...getExerciseNameAliases(exercise).map(alias => scoreExerciseNameMatch(wanted, alias)), 0)
+    }))
+    .filter(match => match.score >= 0.45)
+    .sort((left, right) => right.score - left.score || left.exercise.name.localeCompare(right.exercise.name, 'cs'));
+}
+
 function findExerciseInDatabase(name, mappedId = '') {
-  if (mappedId) return AppState.databaseExercises.find(ex => ex.id === mappedId) || null;
+  if (mappedId) return AppState.databaseExercises.find(exercise => exercise.id === mappedId) || null;
   const wanted = normalizePlanText(name);
   if (!wanted) return null;
 
-  const matches = AppState.databaseExercises.filter(ex => {
-    const aliases = [ex.name, String(ex.name || '').split('(')[0]];
-    const parentheses = String(ex.name || '').matchAll(/\(([^)]+)\)/g);
-    for (const match of parentheses) aliases.push(...match[1].split(/[\/|,]/));
-    return aliases.some(alias => normalizePlanText(alias) === wanted);
-  });
-  return matches.length === 1 ? matches[0] : null;
+  const exactMatches = AppState.databaseExercises.filter(exercise => getExerciseNameAliases(exercise).includes(wanted));
+  if (exactMatches.length === 1) return exactMatches[0];
+  if (exactMatches.length > 1) return null;
+
+  const suggestions = getExerciseMatchSuggestions(name);
+  const best = suggestions[0];
+  const runnerUp = suggestions[1];
+  if (best?.score >= 0.84 && (!runnerUp || best.score - runnerUp.score >= 0.12)) return best.exercise;
+  return null;
 }
 
 function parsePlanNumber(value) {
@@ -1826,9 +1869,12 @@ function parsePlanMarkdown(markdown) {
 
   const usedExerciseIds = new Set();
   result.exercises.forEach((item, index) => {
+    item.suggestions = getExerciseMatchSuggestions(item.name).slice(0, 5);
     item.exercise = findExerciseInDatabase(item.name, AppState.planImportMappings[index] || '');
     if (!item.exercise) {
-      item.issues.push('Vyber odpovídající cvik z databáze.');
+      item.issues.push(item.suggestions.length
+        ? `Zkontroluj doporučený cvik „${item.suggestions[0].exercise.name}“ nebo vyber jiný.`
+        : 'Vyber odpovídající cvik z databáze.');
       return;
     }
 
@@ -1907,6 +1953,25 @@ function previewImportedPlan() {
 
   parsed.exercises.forEach((item, index) => {
     const issueText = item.issues.length ? item.issues.join(' ') : '';
+    const suggestedIds = new Set((item.suggestions || []).map(match => match.exercise.id));
+    const orderedExercises = [
+      ...(item.suggestions || []).map(match => match.exercise),
+      ...AppState.databaseExercises.filter(exercise => !suggestedIds.has(exercise.id))
+    ];
+    const selectedExerciseId = AppState.planImportMappings[index] || item.exercise?.id || '';
+    const exerciseOptions = [
+      ...(!item.exercise ? ['<option value="">Vyber cvik — doporučení jsou nahoře</option>'] : []),
+      ...orderedExercises.map((exercise, optionIndex) => {
+        const isSuggested = suggestedIds.has(exercise.id) && !AppState.planImportMappings[index];
+        const optionLabel = isSuggested && optionIndex === 0 && !item.exercise
+          ? `Doporučeno: ${exercise.name}`
+          : exercise.name;
+        return `<option value="${escapeHtml(exercise.id)}" ${selectedExerciseId === exercise.id ? 'selected' : ''}>${escapeHtml(optionLabel)}</option>`;
+      })
+    ].join('');
+    const exerciseMappingControl = `<select class="import-preview-select" onchange="setPlanImportExerciseMapping(${index}, this.value)" aria-label="${item.exercise ? 'Změnit cvik' : 'Vybrat cvik'}">
+      ${exerciseOptions}
+    </select>`;
     let details = 'Zkontroluj typ cviku a jeho parametry.';
     if (item.exercise && item.isTimed && Number.isFinite(item.duration)) {
       const increment = Number.isFinite(item.increment) ? item.increment : 5;
@@ -1922,12 +1987,9 @@ function previewImportedPlan() {
     html += `<div class="import-preview-exercise">
       <strong>${escapeHtml(item.exercise?.name || item.name)}</strong>
       <p>${escapeHtml(details)}</p>
-      ${!item.exercise ? `<label class="import-preview-label">Přiřadit cvik
-        <select class="import-preview-select" onchange="setPlanImportExerciseMapping(${index}, this.value)">
-          <option value="">Vyber cvik z databáze</option>
-          ${AppState.databaseExercises.map(ex => `<option value="${escapeHtml(ex.id)}" ${AppState.planImportMappings[index] === ex.id ? 'selected' : ''}>${escapeHtml(ex.name)}</option>`).join('')}
-        </select>
-      </label>` : ''}
+      ${item.exercise
+        ? `<details class="import-preview-change-exercise"><summary>Změnit cvik</summary>${exerciseMappingControl}<p class="import-preview-change-note">Při výběru jiného váhového cviku zůstanou zadané váhy zachované.</p></details>`
+        : `<label class="import-preview-label">Vyber nebo potvrď cvik${exerciseMappingControl}</label>`}
       ${issueText ? `<p class="import-preview-issue">${escapeHtml(issueText)}</p>` : ''}
     </div>`;
   });
