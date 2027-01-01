@@ -57,7 +57,7 @@
           <button id="btn-show-workout-history" class="history-open-btn" type="button">📅 Historie tréninků</button>
           <button id="btn-show-changelog" class="history-open-btn" type="button">🆕 Novinky</button>
         </div>
-        <span id="app-version" class="app-version">Verze 1.0.29</span>
+        <span id="app-version" class="app-version">Verze 1.0.30</span>
       </div>
     </section>
 
@@ -81,6 +81,7 @@
         <div style="width: 50px;"></div>
       </div>
       <div class="modal-content plan-method-list">
+        <p id="plan-method-last-used" class="plan-method-last-used" hidden></p>
         <button id="btn-create-plan-manual" class="plan-method-card" type="button">
           <span class="plan-method-icon" aria-hidden="true">✍️</span>
           <span class="plan-method-copy">
@@ -118,9 +119,23 @@
         <div style="width: 50px;"></div>
       </div>
       <div class="modal-content ai-plan-prompt-content">
-        <p class="import-plan-intro">Zkopíruj prompt do své AI, nadiktuj jí plán a její Markdown výsledek vlož do importu.</p>
+        <ol class="ai-plan-steps">
+          <li>Zkopíruj prompt.</li>
+          <li>Vlož ho do AI a nadiktuj plán.</li>
+          <li>Zkopíruj Markdown výsledek a vlož ho do importu.</li>
+        </ol>
         <textarea id="ai-plan-prompt-text" class="notes-input ai-plan-prompt-text" readonly aria-label="Prompt pro vytvoření plánu"></textarea>
         <button id="btn-copy-ai-plan-prompt" class="btn-add-exercise-card" type="button">Zkopírovat prompt</button>
+        <details class="ai-plan-example">
+          <summary>Ukázka diktátu a výsledku</summary>
+          <div class="ai-plan-example-content">
+            <strong>Diktát do AI</strong>
+            <p>Vytvoř Trénink D, zaměření nohy. Dřep s velkou činkou, tři série po dvanácti opakováních, váhy 60, 65 a 70 kilo. Příště přidat dva a půl kila.</p>
+            <strong>Výsledek pro import</strong>
+            <pre id="ai-plan-example-markdown"></pre>
+            <button id="btn-ai-plan-use-example" class="import-template-btn" type="button">Vyzkoušet výsledek v importu</button>
+          </div>
+        </details>
         <button id="btn-ai-plan-open-import" class="btn-add-exercise-card ai-plan-continue-btn" type="button">Pokračovat k importu</button>
       </div>
     </div>
@@ -136,6 +151,7 @@
       </div>
       <div class="modal-content import-plan-content">
         <p class="import-plan-intro">Vlož text nebo nahraj soubor .md. Použij české názvy cviků a šablonu níže. Plán se uloží jako nový tréninkový den.</p>
+        <p id="plan-import-draft-status" class="plan-import-draft-status" hidden></p>
         <label class="import-file-button" for="import-plan-file">Vybrat soubor .md</label>
         <input id="import-plan-file" class="visually-hidden-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
         <button id="btn-fill-plan-template" class="import-template-btn" type="button">Vložit ukázkovou šablonu</button>

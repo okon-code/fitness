@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.29';
+const APP_VERSION = '1.0.30';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.30',
+    features: ['Přidáno ukládání rozepsaného importu, návod a ukázka hlasového zadání, přehlednější kontrola parametrů a připomenutí posledního způsobu vytvoření plánu.']
+  },
   {
     version: '1.0.29',
     features: ['Přidána krátká instrukce pro AI, která převede nadiktovaný plán do formátu Markdown importu.']
@@ -1487,7 +1491,71 @@ function deleteExercise(itemId) {
 // VYTVOŘENÍ PLÁNU A IMPORT MARKDOWNU
 // ==========================================
 
+const PLAN_IMPORT_DRAFT_KEY = 'silovy_trenink_plan_import_draft';
+const PLAN_CREATION_METHOD_KEY = 'silovy_trenink_last_plan_creation_method';
+
+function rememberPlanCreationMethod(method) {
+  try {
+    localStorage.setItem(PLAN_CREATION_METHOD_KEY, method);
+  } catch (error) {
+    console.warn('Poslední způsob vytvoření plánu se nepodařilo uložit.', error);
+  }
+}
+
+function updateLastPlanCreationMethodLabel() {
+  const label = document.getElementById('plan-method-last-used');
+  if (!label) return;
+  const methods = {
+    manual: 'Vytvořit ručně',
+    import: 'Importovat Markdown',
+    ai: 'Vytvořit plán hlasem přes AI'
+  };
+  let method = '';
+  try {
+    method = localStorage.getItem(PLAN_CREATION_METHOD_KEY) || '';
+  } catch (error) {
+    method = '';
+  }
+  label.hidden = !methods[method];
+  if (methods[method]) label.textContent = `Naposledy použito: ${methods[method]}`;
+}
+
+function loadPlanImportDraft() {
+  try {
+    return localStorage.getItem(PLAN_IMPORT_DRAFT_KEY) || '';
+  } catch (error) {
+    return '';
+  }
+}
+
+function savePlanImportDraft(markdown) {
+  try {
+    if (markdown.trim()) localStorage.setItem(PLAN_IMPORT_DRAFT_KEY, markdown);
+    else localStorage.removeItem(PLAN_IMPORT_DRAFT_KEY);
+  } catch (error) {
+    console.warn('Rozpracovaný import se nepodařilo uložit.', error);
+  }
+  updatePlanImportDraftStatus(Boolean(markdown.trim()));
+}
+
+function clearPlanImportDraft() {
+  try {
+    localStorage.removeItem(PLAN_IMPORT_DRAFT_KEY);
+  } catch (error) {
+    console.warn('Rozpracovaný import se nepodařilo odstranit.', error);
+  }
+  updatePlanImportDraftStatus(false);
+}
+
+function updatePlanImportDraftStatus(hasDraft) {
+  const status = document.getElementById('plan-import-draft-status');
+  if (!status) return;
+  status.hidden = !hasDraft;
+  status.textContent = hasDraft ? 'Rozpracovaný import se průběžně ukládá v tomto prohlížeči.' : '';
+}
+
 function openCreatePlanModal() {
+  updateLastPlanCreationMethodLabel();
   document.getElementById('modal-create-plan')?.classList.add('open');
 }
 
@@ -1496,17 +1564,20 @@ function closeCreatePlanModal() {
 }
 
 function startManualPlanCreation() {
+  rememberPlanCreationMethod('manual');
   closeCreatePlanModal();
   AppState.manualPlanFlow = true;
   openAddDayModal();
 }
 
-function openImportPlanModal() {
+function openImportPlanModal(rememberMethod = true) {
+  if (rememberMethod) rememberPlanCreationMethod('import');
   closeCreatePlanModal();
   AppState.planImportMappings = {};
   AppState.pendingPlanImport = null;
   document.getElementById('import-plan-file').value = '';
-  document.getElementById('import-plan-markdown').value = '';
+  document.getElementById('import-plan-markdown').value = loadPlanImportDraft();
+  updatePlanImportDraftStatus(Boolean(document.getElementById('import-plan-markdown').value.trim()));
   document.getElementById('import-plan-preview').innerHTML = '';
   document.getElementById('btn-confirm-import-plan').disabled = true;
   document.getElementById('modal-import-plan').classList.add('open');
@@ -1528,9 +1599,22 @@ U časového cviku použij místo Opakování řádek „Čas: N s“ a případ
 }
 
 function openAIPlanPromptModal() {
+  rememberPlanCreationMethod('ai');
   closeCreatePlanModal();
   document.getElementById('ai-plan-prompt-text').value = getAIPlanPrompt();
+  document.getElementById('ai-plan-example-markdown').textContent = getAIPlanExampleMarkdown();
   document.getElementById('modal-ai-plan-prompt').classList.add('open');
+}
+
+function getAIPlanExampleMarkdown() {
+  return `# Trénink D
+Zaměření: Nohy
+
+## Dřep s velkou činkou (Barbell Squat)
+Série: 3
+Opakování: 12
+Váhy: 60; 65; 70 kg
+Přírůstek: 2,5 kg`;
 }
 
 function closeAIPlanPromptModal() {
@@ -1553,7 +1637,16 @@ async function copyAIPlanPrompt() {
 
 function continueToAIPlanImport() {
   document.getElementById('modal-ai-plan-prompt')?.classList.remove('open');
-  openImportPlanModal();
+  openImportPlanModal(false);
+}
+
+function useAIPlanExample() {
+  document.getElementById('modal-ai-plan-prompt')?.classList.remove('open');
+  openImportPlanModal(false);
+  const markdown = getAIPlanExampleMarkdown();
+  document.getElementById('import-plan-markdown').value = markdown;
+  savePlanImportDraft(markdown);
+  previewImportedPlan();
 }
 
 function closeImportPlanModal() {
@@ -1581,6 +1674,13 @@ Přírůstek: 5 s`;
 function fillPlanMarkdownTemplate() {
   const field = document.getElementById('import-plan-markdown');
   field.value = getPlanMarkdownTemplate();
+  savePlanImportDraft(field.value);
+  invalidatePlanImportPreview();
+}
+
+function handlePlanMarkdownInput() {
+  const markdown = document.getElementById('import-plan-markdown').value;
+  savePlanImportDraft(markdown);
   invalidatePlanImportPreview();
 }
 
@@ -1595,7 +1695,9 @@ async function loadPlanMarkdownFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   try {
-    document.getElementById('import-plan-markdown').value = await file.text();
+    const markdown = await file.text();
+    document.getElementById('import-plan-markdown').value = markdown;
+    savePlanImportDraft(markdown);
     document.getElementById('import-plan-preview').innerHTML = '';
     document.getElementById('btn-confirm-import-plan').disabled = true;
     AppState.pendingPlanImport = null;
@@ -1760,17 +1862,32 @@ function previewImportedPlan() {
     return;
   }
 
-  const hasIssues = parsed.errors.length > 0 || parsed.exercises.some(item => item.issues.length > 0);
+  const issueCount = parsed.errors.length + parsed.exercises.reduce((total, item) => total + item.issues.length, 0);
+  const hasIssues = issueCount > 0;
   const dayDetails = [parsed.focus, parsed.schedule].filter(Boolean).join(' · ') || 'Zaměření a dny můžeš upravit po importu.';
-  let html = `<div class="import-preview-summary"><strong>${escapeHtml(parsed.title || 'Nový tréninkový den')}</strong><p>${escapeHtml(dayDetails)}</p></div>`;
+  const checkSummary = !hasIssues
+    ? 'Všechny cviky a parametry jsou připravené.'
+    : issueCount === 1
+      ? '1 položka vyžaduje kontrolu.'
+      : issueCount < 5
+        ? `${issueCount} položky vyžadují kontrolu.`
+        : `${issueCount} položek vyžaduje kontrolu.`;
+  const exerciseCount = parsed.exercises.length;
+  const exerciseCountLabel = exerciseCount === 1 ? '1 cvik' : exerciseCount >= 2 && exerciseCount <= 4 ? `${exerciseCount} cviky` : `${exerciseCount} cviků`;
+  let html = `<div class="import-preview-summary"><strong>${escapeHtml(parsed.title || 'Nový tréninkový den')}</strong><p>${escapeHtml(dayDetails)}</p><p>${exerciseCountLabel} · ${escapeHtml(checkSummary)}</p></div>`;
 
   parsed.exercises.forEach((item, index) => {
     const issueText = item.issues.length ? item.issues.join(' ') : '';
-    let details = 'Parametry série budou zkontrolovány.';
-    if (item.exercise && item.isTimed && Number.isFinite(item.duration)) details = `${item.sets || '?'} série · ${item.duration} s${item.exercise.duration_per_side ? ' na každou stranu' : ''}`;
-    else if (item.exercise && !item.isTimed && Number.isInteger(item.reps)) {
+    let details = 'Zkontroluj typ cviku a jeho parametry.';
+    if (item.exercise && item.isTimed && Number.isFinite(item.duration)) {
+      const increment = Number.isFinite(item.increment) ? item.increment : 5;
+      details = `${item.sets || '?'} série · ${item.duration} s${item.exercise.duration_per_side ? ' na každou stranu' : ''} · příště +${increment} s${Number.isFinite(item.increment) ? '' : ' (výchozí)'}`;
+    } else if (item.exercise && !item.isTimed && Number.isInteger(item.reps)) {
       const weightText = item.trackWeight && item.weights?.length ? ` · ${item.weights.join('; ')} kg` : '';
-      details = `${item.sets || '?'} série × ${item.reps} op.${weightText}`;
+      const defaultIncrement = item.trackWeight ? 2.5 : 1;
+      const increment = Number.isFinite(item.increment) ? item.increment : defaultIncrement;
+      const incrementUnit = item.trackWeight ? 'kg' : ' op.';
+      details = `${item.sets || '?'} série × ${item.reps} op.${weightText} · příště +${increment}${incrementUnit}${Number.isFinite(item.increment) ? '' : ' (výchozí)'}`;
     }
 
     html += `<div class="import-preview-exercise">
@@ -1855,6 +1972,7 @@ function confirmImportedPlan() {
   AppState.workouts[newId] = plan.exercises.map(buildImportedExercise);
   AppState.currentTab = newId;
   saveWorkoutsToStorage();
+  clearPlanImportDraft();
   closeImportPlanModal();
   renderTabBar();
   renderExerciseList();
@@ -2296,11 +2414,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-create-plan-ai').addEventListener('click', openAIPlanPromptModal);
   document.getElementById('btn-close-ai-plan-prompt').addEventListener('click', closeAIPlanPromptModal);
   document.getElementById('btn-copy-ai-plan-prompt').addEventListener('click', copyAIPlanPrompt);
+  document.getElementById('btn-ai-plan-use-example').addEventListener('click', useAIPlanExample);
   document.getElementById('btn-ai-plan-open-import').addEventListener('click', continueToAIPlanImport);
   document.getElementById('btn-close-import-plan').addEventListener('click', closeImportPlanModal);
   document.getElementById('import-plan-file').addEventListener('change', loadPlanMarkdownFile);
   document.getElementById('btn-fill-plan-template').addEventListener('click', fillPlanMarkdownTemplate);
-  document.getElementById('import-plan-markdown').addEventListener('input', invalidatePlanImportPreview);
+  document.getElementById('import-plan-markdown').addEventListener('input', handlePlanMarkdownInput);
   document.getElementById('btn-preview-import-plan').addEventListener('click', previewImportedPlan);
   document.getElementById('btn-confirm-import-plan').addEventListener('click', confirmImportedPlan);
 
