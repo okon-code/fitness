@@ -923,6 +923,11 @@ input[type=number] {
   cursor: pointer;
 }
 
+.import-template-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .import-plan-textarea {
   width: 100%;
   min-height: 240px;

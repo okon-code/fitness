@@ -13,8 +13,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.30';
+const APP_VERSION = '1.0.31';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.31',
+    features: ['Přidáno tlačítko pro zkopírování obsahu Markdownu z importního pole do schránky.']
+  },
   {
     version: '1.0.30',
     features: ['Přidáno ukládání rozepsaného importu, návod a ukázka hlasového zadání, přehlednější kontrola parametrů a připomenutí posledního způsobu vytvoření plánu.']
@@ -1535,7 +1539,31 @@ function savePlanImportDraft(markdown) {
   } catch (error) {
     console.warn('Rozpracovaný import se nepodařilo uložit.', error);
   }
+  updatePlanMarkdownCopyButton();
   updatePlanImportDraftStatus(Boolean(markdown.trim()));
+}
+
+function updatePlanMarkdownCopyButton() {
+  const field = document.getElementById('import-plan-markdown');
+  const button = document.getElementById('btn-copy-plan-markdown');
+  if (field && button) button.disabled = !field.value.trim();
+}
+
+async function copyPlanMarkdown() {
+  const field = document.getElementById('import-plan-markdown');
+  const markdown = field.value;
+  if (!markdown.trim()) {
+    showToast('Nejdřív vlož nebo nahraj obsah Markdownu.');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(markdown);
+    showToast('Obsah Markdownu zkopírován.');
+  } catch (error) {
+    field.focus();
+    field.select();
+    showToast('Text je označený. Podrž ho a zvol Kopírovat.');
+  }
 }
 
 function clearPlanImportDraft() {
@@ -1577,6 +1605,7 @@ function openImportPlanModal(rememberMethod = true) {
   AppState.pendingPlanImport = null;
   document.getElementById('import-plan-file').value = '';
   document.getElementById('import-plan-markdown').value = loadPlanImportDraft();
+  updatePlanMarkdownCopyButton();
   updatePlanImportDraftStatus(Boolean(document.getElementById('import-plan-markdown').value.trim()));
   document.getElementById('import-plan-preview').innerHTML = '';
   document.getElementById('btn-confirm-import-plan').disabled = true;
@@ -2419,6 +2448,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-close-import-plan').addEventListener('click', closeImportPlanModal);
   document.getElementById('import-plan-file').addEventListener('change', loadPlanMarkdownFile);
   document.getElementById('btn-fill-plan-template').addEventListener('click', fillPlanMarkdownTemplate);
+  document.getElementById('btn-copy-plan-markdown').addEventListener('click', copyPlanMarkdown);
   document.getElementById('import-plan-markdown').addEventListener('input', handlePlanMarkdownInput);
   document.getElementById('btn-preview-import-plan').addEventListener('click', previewImportedPlan);
   document.getElementById('btn-confirm-import-plan').addEventListener('click', confirmImportedPlan);
