@@ -13,8 +13,13 @@ if ('serviceWorker' in navigator) {
 }
 
 // Výchozí definice tréninkových dnů
-const APP_VERSION = '1.0.32';
+const APP_VERSION = '1.0.33';
 const APP_CHANGELOG = [
+  {
+    version: '1.0.33',
+    date: '2026-11-30',
+    features: ['V náhledu importu lze doplnit nebo opravit plánované váhy pro série přímo před potvrzením.']
+  },
   {
     version: '1.0.32',
     features: ['AI prompt obsahuje přesné názvy cviků z databáze; v náhledu lze změnit přiřazený cvik a zachovat parametry.']
@@ -263,6 +268,7 @@ const AppState = {
   settingsFirstItemIds: new Set(),
   manualPlanFlow: false,
   planImportMappings: {},
+  planImportParameterOverrides: {},
   pendingPlanImport: null
 };
 
@@ -1606,6 +1612,7 @@ function openImportPlanModal(rememberMethod = true) {
   if (rememberMethod) rememberPlanCreationMethod('import');
   closeCreatePlanModal();
   AppState.planImportMappings = {};
+  AppState.planImportParameterOverrides = {};
   AppState.pendingPlanImport = null;
   document.getElementById('import-plan-file').value = '';
   document.getElementById('import-plan-markdown').value = loadPlanImportDraft();
@@ -1718,6 +1725,8 @@ function fillPlanMarkdownTemplate() {
 
 function handlePlanMarkdownInput() {
   const markdown = document.getElementById('import-plan-markdown').value;
+  AppState.planImportMappings = {};
+  AppState.planImportParameterOverrides = {};
   savePlanImportDraft(markdown);
   invalidatePlanImportPreview();
 }
@@ -1735,6 +1744,8 @@ async function loadPlanMarkdownFile(event) {
   try {
     const markdown = await file.text();
     document.getElementById('import-plan-markdown').value = markdown;
+    AppState.planImportMappings = {};
+    AppState.planImportParameterOverrides = {};
     savePlanImportDraft(markdown);
     document.getElementById('import-plan-preview').innerHTML = '';
     document.getElementById('btn-confirm-import-plan').disabled = true;
@@ -1869,6 +1880,7 @@ function parsePlanMarkdown(markdown) {
 
   const usedExerciseIds = new Set();
   result.exercises.forEach((item, index) => {
+    Object.assign(item.fields, AppState.planImportParameterOverrides[index] || {});
     item.suggestions = getExerciseMatchSuggestions(item.name).slice(0, 5);
     item.exercise = findExerciseInDatabase(item.name, AppState.planImportMappings[index] || '');
     if (!item.exercise) {
@@ -1921,6 +1933,12 @@ function parsePlanMarkdown(markdown) {
 function setPlanImportExerciseMapping(index, exerciseId) {
   if (exerciseId) AppState.planImportMappings[index] = exerciseId;
   else delete AppState.planImportMappings[index];
+  previewImportedPlan();
+}
+
+function setPlanImportParameter(index, fieldName, value) {
+  AppState.planImportParameterOverrides[index] ||= {};
+  AppState.planImportParameterOverrides[index][fieldName] = value;
   previewImportedPlan();
 }
 
@@ -1984,9 +2002,16 @@ function previewImportedPlan() {
       details = `${item.sets || '?'} série × ${item.reps} op.${weightText} · příště +${increment}${incrementUnit}${Number.isFinite(item.increment) ? '' : ' (výchozí)'}`;
     }
 
+    const weightsEditor = item.exercise && item.trackWeight
+      ? `<label class="import-preview-label">Plánované váhy (kg)
+          <input class="import-preview-input" type="text" inputmode="decimal" value="${escapeHtml(item.fields.weights || '')}" placeholder="Např. 60 nebo 60; 65; 70" onchange="setPlanImportParameter(${index}, 'weights', this.value)" aria-label="Plánované váhy pro ${escapeHtml(item.exercise.name)}">
+          <span class="import-preview-change-note">Zadej jednu váhu pro všechny série, nebo váhu každé série oddělenou středníkem.</span>
+        </label>`
+      : '';
     html += `<div class="import-preview-exercise">
       <strong>${escapeHtml(item.exercise?.name || item.name)}</strong>
       <p>${escapeHtml(details)}</p>
+      ${weightsEditor}
       ${item.exercise
         ? `<details class="import-preview-change-exercise"><summary>Změnit cvik</summary>${exerciseMappingControl}<p class="import-preview-change-note">Při výběru jiného váhového cviku zůstanou zadané váhy zachované.</p></details>`
         : `<label class="import-preview-label">Vyber nebo potvrď cvik${exerciseMappingControl}</label>`}
